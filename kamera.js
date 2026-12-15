@@ -43,7 +43,7 @@ play.onclick=()=>{
 };
 let night=false;
 function applyLight(){daylight(dusk,night);area.setSky(dusk,night);if(kawasan.userData.setNight)kawasan.userData.setNight(night);
-  document.querySelectorAll('#tod button').forEach(b=>state(b,(+b.dataset.m)===(night?2:dusk?1:0)))}
+  document.querySelectorAll('#tod button').forEach(b=>state(b,(+b.dataset.m)===(night?2:dusk?1:0)));if(typeof onLightMode==='function')onLightMode()}
 document.querySelectorAll('#tod button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;dusk=m===1;night=m===2;applyLight()});
 // ---- objek penting: daftar, label melayang, dan cincin sorot ----
 const ct=kawasan.userData.contoh||{},g3=kawasan.userData.gapura3,gp=kawasan.userData.gapura;
@@ -100,6 +100,7 @@ function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMa
 onresize=resize;resize();setView(0,true);
 function draw(){if(panorama){camera.position.set(6.9,2.62,6.1);camera.lookAt(camera.position.x+sin(yaw)*cos(pitch),camera.position.y+sin(pitch),camera.position.z+cos(yaw)*cos(pitch));renderer.render(scene,camera);return}camera.position.set(radius*sin(yaw)*cos(pitch),radius*sin(pitch),radius*cos(yaw)*cos(pitch)).add(focus);camera.lookAt(focus);renderer.render(scene,camera)}
 $('photo').onclick=()=>{draw();canvas.toBlob(blob=>{if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ITS-'+selector.value.replaceAll(' ','-')+(night?'-malam':dusk?'-senja':'')+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)},'image/jpeg',.94)};
+const frameHooks=[];
 let previous=0;
 renderer.setAnimationLoop(time=>{
  const dt=previous?Math.min(.25,Math.max(0,(time-previous)/1000)):0;previous=time;
@@ -111,5 +112,6 @@ renderer.setAnimationLoop(time=>{
  if(automatic)yaw+=dt*.13;
  if(activity)area.update(dt);
  if(kawasan.userData.tick)kawasan.userData.tick(dt);
+ for(const f of frameHooks)f(dt);
  draw();updatePOI(time);
 });

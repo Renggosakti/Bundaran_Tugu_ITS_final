@@ -133,5 +133,5 @@ function hidupkanKawasan(T, scene, surface) {
     };
   }
   function update(dt){clock.value+=dt;wind.value+=dt;if(ripples)ripples.offset.y=(ripples.offset.y+dt*.022)%1;}
-  setSky(false);return {setSky,update};
+  setSky(false);return {setSky,update,dome};
 }
