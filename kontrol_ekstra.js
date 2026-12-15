@@ -64,6 +64,7 @@ addEventListener('keydown',e=>{
   if(c==='KeyL'||k==='l'){e.preventDefault();$('labels').click();return}
   if(c==='KeyR'||k==='r'){e.preventDefault();$('reset').click();return}
   if(c==='KeyH'||k==='h'){e.preventDefault();toggleHelp();return}
+  if(c==='KeyF'||k==='f'){e.preventDefault();if(typeof toggleStatistik==='function')toggleStatistik();return}
   if(c==='Digit1'||c==='Numpad1'||k==='1'){e.preventDefault();pilihWaktu(0);return}
   if(c==='Digit2'||c==='Numpad2'||k==='2'){e.preventDefault();pilihWaktu(1);return}
   if(c==='Digit3'||c==='Numpad3'||k==='3'){e.preventDefault();pilihWaktu(2);return}
