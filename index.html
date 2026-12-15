@@ -11,26 +11,14 @@ nav{bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-
 #cahaya{position:fixed;top:62px;right:16px;z-index:2;width:270px;max-width:calc(100vw - 16px);font-size:13px;color:#233731;background:#faf9f1f5;border:1px solid #a9aea3;border-radius:6px;box-shadow:0 3px 20px #102b2421;backdrop-filter:blur(6px)}
 #cahaya summary{cursor:pointer;padding:8px 12px;font-weight:600;user-select:none}
 #cahaya[open] summary{border-bottom:1px solid #d8dcd3}
-.cahaya-isi{display:grid;gap:7px;padding:9px 12px 11px}
-.cahaya-isi label{display:grid;gap:2px}
-.cahaya-isi label>span{display:flex;justify-content:space-between;gap:8px;color:#506158}
+.cahaya-isi{display:grid;gap:6px;padding:9px 12px 11px}
 .cahaya-isi input[type=range]{width:100%;margin:0;accent-color:#254d40}
-.cahaya-isi .cahaya-baris{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cahaya-isi select{width:100%;padding:4px 6px;font-size:13px;background:#fffef8;border:1px solid #bec5b8;border-radius:4px;color:inherit}
-.cahaya-isi button{width:100%;padding:6px 9px;font-size:13px}
-#lightList{margin:0;color:#506158;font-size:11.5px;line-height:1.35}
+.cahaya-isi p{margin:0;color:#506158;font-size:11.5px;line-height:1.35}
+#jamOut{font-weight:600;color:#254d40}
 @media(max-width:680px){#cahaya{top:50px;right:8px;width:min(270px,calc(100vw - 16px));max-height:calc(100dvh - 180px);overflow:auto;font-size:12px}.cahaya-isi{padding:7px 10px 9px}}
 </style><div id="tags"></div><div id="tod" role="group" aria-label="Waktu"><button data-m="0" aria-pressed="true">Siang</button><button data-m="1" aria-pressed="false">Sore</button><button data-m="2" aria-pressed="false">Malam</button></div><header><h1>Bundaran Tugu ITS</h1><small>Gerbang Mulyosari · Surabaya</small></header>
-<details id="cahaya"><summary>Kontrol cahaya</summary><div class="cahaya-isi">
-<label><span>Arah matahari <output id="sunAzOut"></output></span><input id="sunAz" type="range" min="0" max="360" step="1"></label>
-<label><span>Tinggi matahari <output id="sunElOut"></output></span><input id="sunEl" type="range" min="3" max="88" step="1"></label>
-<label><span>Intensitas matahari <output id="sunIntOut"></output></span><input id="sunInt" type="range" min="0" max="4" step="0.01"></label>
-<label><span>Intensitas langit <output id="skyIntOut"></output></span><input id="skyInt" type="range" min="0" max="3" step="0.01"></label>
-<label><span>Lampu taman <output id="lampIntOut"></output></span><input id="lampInt" type="range" min="0" max="60" step="1"></label>
-<label><span>Eksposur <output id="exposureOut"></output></span><input id="exposure" type="range" min="0.5" max="2" step="0.01"></label>
-<label class="cahaya-baris"><span>Bayangan</span><input id="castShadow" type="checkbox"></label>
-<label><span>Kualitas bayangan</span><select id="shadowSize"><option value="1024">1024</option><option value="2048">2048</option><option value="4096">4096</option></select></label>
-<button id="lightReset" type="button">Reset cahaya</button>
-<p id="lightList"></p>
+<details id="cahaya"><summary>Waktu <output id="jamOut">12:00</output></summary><div class="cahaya-isi">
+<input id="jam" type="range" min="0" max="24" step="0.25" value="12" aria-label="Jam pencahayaan">
+<p>Lampu taman, lampu jalan, dan sorot lambang menyala pukul 17.30–05.00.</p>
 </div></details>
 <nav aria-label="Kontrol kamera"><div class="row"><select id="poi" aria-label="Objek penting"><option value="">Objek penting…</option></select><button id="prev" aria-label="Sudut sebelumnya">‹</button><select id="view" aria-label="Sudut kamera"><option>Perspektif kawasan</option><option>Dari jalan</option><option>Kisi wijayakusuma</option><option>Tulisan kampus</option><option>Tampak atas</option><option>Huruf ITS di taman</option><option>Bedeng papan nama</option><option>Lambang ITS</option><option>Dari jembatan Mulyosari</option><option>Kanal dan jalan masuk</option><option>Tepi jalan Mulyosari</option><option>Panorama dari taman</option><option>Kawasan dari selatan</option><option>Arah Pakuwon</option><option>Arah ITS</option></select><button id="next" aria-label="Sudut berikutnya">›</button><button id="play" aria-pressed="false">Mulai tur</button><button id="tour" aria-pressed="false">Orbit</button><button id="labels" aria-pressed="false">Label objek</button><button id="breeze" aria-pressed="true">Angin dan air</button><button id="photo">Simpan foto</button><button id="reset">Reset kamera</button></div><p id="caption" aria-live="polite"></p></nav><script src="vendor/three.min.js"></script><script src="gltf_loader.js"></script><script src="model_data.js"></script><script src="letters.js"></script><script src="lambang.js"></script><script src="permukaan.js"></script><script src="osm_data.js"></script><script src="kawasan_osm.js"></script><script src="pinggiran.js"></script><script src="suasana.js"></script><script src="scene.js"></script><script src="kamera.js"></script><script src="cahaya_ui.js"></script></html>

@@ -42,9 +42,10 @@ play.onclick=()=>{
   setView(resumeTour?selector.selectedIndex:itinerary[0]);resumeTour=false;
 };
 let night=false;
-function applyLight(){daylight(dusk,night);area.setSky(dusk,night);if(kawasan.userData.setNight)kawasan.userData.setNight(night);
+function applyLight(){const info=cahayaPadaJam(jamCahaya);dusk=info.dusk;night=info.night;
+  area.setSky(dusk,night,info.top,info.horizon);if(kawasan.userData.setNight)kawasan.userData.setNight(night);
   document.querySelectorAll('#tod button').forEach(b=>state(b,(+b.dataset.m)===(night?2:dusk?1:0)));if(typeof onLightMode==='function')onLightMode()}
-document.querySelectorAll('#tod button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;dusk=m===1;night=m===2;applyLight()});
+document.querySelectorAll('#tod button').forEach(b=>b.onclick=()=>{jamCahaya=[12,18,21][+b.dataset.m];applyLight()});
 // ---- objek penting: daftar, label melayang, dan cincin sorot ----
 const ct=kawasan.userData.contoh||{},g3=kawasan.userData.gapura3,gp=kawasan.userData.gapura;
 const POI=[

@@ -278,20 +278,46 @@ const uplights=[];
 for(let i=0;i<3;i++){const a=i*tau/3;const lamp=new T.PointLight(0xffb367,0,11,2);lamp.position.set(2.3*sin(a),1.65,2.3*cos(a));scene.add(lamp);uplights.push(lamp)}
 const spot=new T.SpotLight(0xffd9a0,0,40,.5,.6,1.5);
 spot.position.set(-16,6,-16);spot.target.position.set(-20.6,3.2,-21.3);spot.castShadow=false;scene.add(spot,spot.target);
-function daylight(dusk,night){
-  const dk=!!dusk||!!night;
-  spot.intensity=night?60:(dusk?35:0);
-  for(const lamp of uplights)lamp.intensity=night?34:(dusk?27:0);
-  lenses.emissiveIntensity=night?3.2:(dusk?2.6:.04);
-  sun.position.set(...(night?[-30,26,14]:dusk?[32,10,-19]:[-24,43,21]));
-  sun.color.set(night?0x7f95d6:dusk?0xffb78a:0xfff0df);sun.intensity=night?.28:(dusk?1.65:2.35);
-  sky.color.set(night?0x25345f:dusk?0xb8c8e5:0xdfedff);sky.groundColor.set(night?0x161a24:dusk?0x71635b:0x9b957e);
-  sky.intensity=night?.42:(dusk?1.03:1.62);renderer.toneMappingExposure=night?1.25:(dusk?1.07:1.04);
-  scene.background=new T.Color(night?0x0b1226:dusk?0xeacdb9:0xd7e3e4);
-  scene.fog=new T.FogExp2(scene.background,night?.0042:(dusk?.0052:.0032));
-  blue.emissive.set(dk?0x090f24:0x000000);
-  scene.environmentIntensity=night?.22:1;
-  scene.traverse(o=>{if(o.name==='model_lampu'&&o.material){const c=o.material.color;if(c&&(c.r+c.g+c.b)/3>.45){o.material.emissive=new T.Color(0xffc270);o.material.emissiveIntensity=night?2.2:0}}});
+// Pencahayaan mengikuti jam 0-24. Titik jangkar memakai nilai Siang/Sore/Malam yang sudah ada.
+let jamCahaya=12;
+const lightKeys=[
+  {h:0,pos:[-30,26,14],sunC:0x7f95d6,sunI:.28,skyC:0x25345f,skyG:0x161a24,skyI:.42,exp:1.25,bg:0x0b1226,fog:.0042,top:0x040816,hor:0x1a2644,env:.22},
+  {h:4.5,pos:[-30,26,14],sunC:0x7f95d6,sunI:.28,skyC:0x25345f,skyG:0x161a24,skyI:.42,exp:1.25,bg:0x0b1226,fog:.0042,top:0x040816,hor:0x1a2644,env:.22},
+  {h:5,pos:[-42,5,-4],sunC:0xffd0a0,sunI:.55,skyC:0xbecbe6,skyG:0x5f5a52,skyI:.85,exp:1.06,bg:0xd8c9c0,fog:.0048,top:0x64769a,hor:0xe6c9b8,env:.7},
+  {h:6,pos:[-36,11,-8],sunC:0xffc48c,sunI:1.1,skyC:0xc9d6ea,skyG:0x6b6255,skyI:1.15,exp:1.05,bg:0xe2d5c9,fog:.0043,top:0x7389ad,hor:0xf0d6c4,env:.85},
+  {h:12,pos:[-24,43,21],sunC:0xfff0df,sunI:2.35,skyC:0xdfedff,skyG:0x9b957e,skyI:1.62,exp:1.04,bg:0xd7e3e4,fog:.0032,top:0x83add1,hor:0xd7e3e4,env:1},
+  {h:18,pos:[32,10,-19],sunC:0xffb78a,sunI:1.65,skyC:0xb8c8e5,skyG:0x71635b,skyI:1.03,exp:1.07,bg:0xeacdb9,fog:.0052,top:0x778aa8,hor:0xeacdb9,env:1},
+  {h:19,pos:[-30,26,14],sunC:0x7f95d6,sunI:.28,skyC:0x25345f,skyG:0x161a24,skyI:.42,exp:1.25,bg:0x0b1226,fog:.0042,top:0x040816,hor:0x1a2644,env:.22},
+  {h:24,pos:[-30,26,14],sunC:0x7f95d6,sunI:.28,skyC:0x25345f,skyG:0x161a24,skyI:.42,exp:1.25,bg:0x0b1226,fog:.0042,top:0x040816,hor:0x1a2644,env:.22}
+].map(k=>({...k,sunC:new T.Color(k.sunC),skyC:new T.Color(k.skyC),skyG:new T.Color(k.skyG),bg:new T.Color(k.bg),top:new T.Color(k.top),hor:new T.Color(k.hor)}));
+const lightPalette={top:new T.Color(),horizon:new T.Color()};
+function cahayaPadaJam(jam){
+  jam=((jam%24)+24)%24;
+  let i=0;while(i<lightKeys.length-2&&jam>=lightKeys[i+1].h)i++;
+  const a=lightKeys[i],b=lightKeys[i+1],t=Math.min(1,Math.max(0,(jam-a.h)/(b.h-a.h)));
+  const mix=(x,y)=>x+(y-x)*t;
+  sun.position.set(mix(a.pos[0],b.pos[0]),mix(a.pos[1],b.pos[1]),mix(a.pos[2],b.pos[2]));
+  sun.color.copy(a.sunC).lerp(b.sunC,t);sun.intensity=mix(a.sunI,b.sunI);
+  sky.color.copy(a.skyC).lerp(b.skyC,t);sky.groundColor.copy(a.skyG).lerp(b.skyG,t);sky.intensity=mix(a.skyI,b.skyI);
+  renderer.toneMappingExposure=mix(a.exp,b.exp);
+  if(!scene.background?.isColor)scene.background=new T.Color();
+  scene.background.copy(a.bg).lerp(b.bg,t);
+  if(!scene.fog?.isFogExp2)scene.fog=new T.FogExp2(0xffffff,mix(a.fog,b.fog));
+  scene.fog.color.copy(scene.background);scene.fog.density=mix(a.fog,b.fog);
+  scene.environmentIntensity=mix(a.env,b.env);
+  lightPalette.top.copy(a.top).lerp(b.top,t);
+  lightPalette.horizon.copy(a.hor).lerp(b.hor,t);
+  // Lampu taman, lampu jalan, dan sorot lambang menyala 17.30-05.00.
+  const lampOn=jam>=17.5||jam<5;
+  const night=jam<5||jam>=19;
+  const dusk=jam>=16.5&&jam<19;
+  spot.intensity=lampOn?(night?60:35):0;
+  for(const lamp of uplights)lamp.intensity=lampOn?(night?34:27):0;
+  lenses.emissiveIntensity=lampOn?(night?3.2:2.6):.04;
+  blue.emissive.set(dusk||night?0x090f24:0x000000);
+  scene.traverse(o=>{if(o.name==='model_lampu'&&o.material){const c=o.material.color;if(c&&(c.r+c.g+c.b)/3>.45){if(!o.material.emissive)o.material.emissive=new T.Color(0xffc270);else o.material.emissive.set(0xffc270);o.material.emissiveIntensity=lampOn?(night?2.2:1.6):0}}});
+  return {dusk,night,lampOn,top:lightPalette.top,horizon:lightPalette.horizon};
 }
-daylight(false);
+function daylight(dusk,night){return cahayaPadaJam(night?21:dusk?18:12)}
+cahayaPadaJam(jamCahaya);
 const presets=[[.42,.43,48,0,5,0],[Math.PI,.045,24,0,2,0],[3.16,.09,11.7,0,2.65,0],[0,.10,33,-5,2.1,-28],[.02,1.48,67,0,0,0],[.55,.14,5.5,5.52,.72,9.35],[.08,.19,13,-6.1,1,-27.3],[.70,.06,6.8,-20.6,3.55,-21.3],[.105,.067,49,0,3.9,0],[2.34,.55,87,0,3,19],[.18,.12,26,1,3.3,38],[0,.02,1,0,2,0],[Math.PI+.35,.27,120,-20,8,40],[2.03,.08,46,-45,3,32],[-1.44,.06,62,60,3,-18]];

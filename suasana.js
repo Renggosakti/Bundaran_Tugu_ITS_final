@@ -113,11 +113,11 @@ function hidupkanKawasan(T, scene, surface) {
     const generator=new T.PMREMGenerator(renderer),target=generator.fromEquirectangular(tex);
     generator.dispose();tex.dispose();probes.set(dusk,target.texture);return target.texture;
   }
-  function setSky(dusk,night){
+  function setSky(dusk,night,topColor,horizonColor){
     scene.environment=skyProbe(dusk||night);
     skyUniforms.sunDir.value.copy(sun.position).normalize();
-    skyUniforms.top.value.set(night?0x040816:dusk?0x778aa8:0x83add1);
-    skyUniforms.horizon.value.set(night?0x1a2644:dusk?0xeacdb9:0xd7e3e4);
+    skyUniforms.top.value.set(topColor!=null?topColor:(night?0x040816:dusk?0x778aa8:0x83add1));
+    skyUniforms.horizon.value.set(horizonColor!=null?horizonColor:(night?0x1a2644:dusk?0xeacdb9:0xd7e3e4));
   }
   const wind={value:0};
   const canopy=scene.getObjectByName('Taman dan lingkungan tepi');
