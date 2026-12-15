@@ -17,10 +17,32 @@ nav{bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-
 .cahaya-isi p{margin:0;color:#506158;font-size:11.5px;line-height:1.35}
 #jamOut{font-weight:600;color:#254d40}
 @media(max-width:680px){#cahaya{top:50px;right:8px;width:min(270px,calc(100vw - 16px));max-height:calc(100dvh - 180px);overflow:auto;font-size:12px}.cahaya-isi{padding:7px 10px 9px}}
+#bantuan{position:fixed;left:16px;top:86px;z-index:3;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 190px);overflow:auto;background:#faf9f1f5;border:1px solid #a9aea3;border-radius:6px;box-shadow:0 3px 20px #102b2421;padding:11px 14px;font-size:13px;color:#233731;backdrop-filter:blur(6px)}
+#bantuan[hidden]{display:none}
+.bantuan-kepala{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.bantuan-kepala strong{font:600 15px Georgia,serif}
+.bantuan-kepala button{padding:3px 8px;font-size:12px}
+#bantuan ul{margin:0;padding-left:17px;display:grid;gap:4px;line-height:1.35}
+#bantuan kbd{font:600 11px system-ui,sans-serif;background:#fffef8;border:1px solid #bec5b8;border-radius:3px;padding:1px 5px}
+@media(max-width:680px){#bantuan{left:8px;right:8px;top:78px;width:auto;max-height:45dvh;font-size:12px}}
 </style><div id="tags"></div><div id="tod" role="group" aria-label="Waktu"><button data-m="0" aria-pressed="true">Siang</button><button data-m="1" aria-pressed="false">Sore</button><button data-m="2" aria-pressed="false">Malam</button></div><header><h1>Bundaran Tugu ITS</h1><small>Gerbang Mulyosari · Surabaya</small></header>
 <details id="cahaya"><summary>Waktu <output id="jamOut">12:00</output></summary><div class="cahaya-isi">
 <input id="jam" type="range" min="0" max="24" step="0.25" value="12" aria-label="Jam pencahayaan">
 <button id="timelapse" type="button" aria-pressed="false" title="24 jam dalam 24 detik">Mulai timelapse</button>
 <p>Lampu taman, lampu jalan, dan sorot lambang menyala pukul 17.30–05.00.</p>
 </div></details>
-<nav aria-label="Kontrol kamera"><div class="row"><select id="poi" aria-label="Objek penting"><option value="">Objek penting…</option></select><button id="prev" aria-label="Sudut sebelumnya">‹</button><select id="view" aria-label="Sudut kamera"><option>Perspektif kawasan</option><option>Dari jalan</option><option>Kisi wijayakusuma</option><option>Tulisan kampus</option><option>Tampak atas</option><option>Huruf ITS di taman</option><option>Bedeng papan nama</option><option>Lambang ITS</option><option>Dari jembatan Mulyosari</option><option>Kanal dan jalan masuk</option><option>Tepi jalan Mulyosari</option><option>Panorama dari taman</option><option>Kawasan dari selatan</option><option>Arah Pakuwon</option><option>Arah ITS</option></select><button id="next" aria-label="Sudut berikutnya">›</button><button id="play" aria-pressed="false">Mulai tur</button><button id="tour" aria-pressed="false">Orbit</button><button id="labels" aria-pressed="false">Label objek</button><button id="breeze" aria-pressed="true">Angin dan air</button><button id="photo">Simpan foto</button><button id="reset">Reset kamera</button></div><p id="caption" aria-live="polite"></p></nav><script src="vendor/three.min.js"></script><script src="gltf_loader.js"></script><script src="model_data.js"></script><script src="letters.js"></script><script src="lambang.js"></script><script src="permukaan.js"></script><script src="osm_data.js"></script><script src="kawasan_osm.js"></script><script src="pinggiran.js"></script><script src="suasana.js"></script><script src="scene.js"></script><script src="kamera.js"></script><script src="cahaya_ui.js"></script></html>
+<aside id="bantuan" hidden aria-label="Bantuan tombol keyboard"><div class="bantuan-kepala"><strong>Tombol keyboard</strong><button id="tutupBantuan" type="button">Tutup</button></div>
+<ul>
+<li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: geser kamera (maju/mundur/kiri/kanan); di panorama memutar pandangan.</li>
+<li><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>: putar/orbit kamera (yaw dan pitch).</li>
+<li><kbd>Q</kbd> / <kbd>E</kbd>: turun/naikkan ketinggian kamera (tidak aktif di panorama).</li>
+<li><kbd>+</kbd> / <kbd>-</kbd> (atau <kbd>=</kbd> dan <kbd>-</kbd>): zoom (tidak aktif di panorama).</li>
+<li><kbd>Shift</kbd>: gerak 2× lebih cepat.</li>
+<li><kbd>Spasi</kbd>: mulai/jeda tur.</li>
+<li><kbd>O</kbd>: proyeksi perspektif/ortografis.</li>
+<li><kbd>L</kbd>: label objek.</li>
+<li><kbd>R</kbd>: reset kamera.</li>
+<li><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd>: Siang / Sore / Malam.</li>
+<li><kbd>H</kbd>: buka/tutup panel bantuan ini.</li>
+</ul></aside>
+<nav aria-label="Kontrol kamera"><div class="row"><select id="poi" aria-label="Objek penting"><option value="">Objek penting…</option></select><button id="prev" aria-label="Sudut sebelumnya">‹</button><select id="view" aria-label="Sudut kamera"><option>Perspektif kawasan</option><option>Dari jalan</option><option>Kisi wijayakusuma</option><option>Tulisan kampus</option><option>Tampak atas</option><option>Huruf ITS di taman</option><option>Bedeng papan nama</option><option>Lambang ITS</option><option>Dari jembatan Mulyosari</option><option>Kanal dan jalan masuk</option><option>Tepi jalan Mulyosari</option><option>Panorama dari taman</option><option>Kawasan dari selatan</option><option>Arah Pakuwon</option><option>Arah ITS</option></select><button id="next" aria-label="Sudut berikutnya">›</button><button id="play" aria-pressed="false">Mulai tur</button><button id="tour" aria-pressed="false">Orbit</button><button id="labels" aria-pressed="false">Label objek</button><button id="breeze" aria-pressed="true">Angin dan air</button><button id="photo">Simpan foto</button><button id="reset">Reset kamera</button><button id="proj" aria-pressed="false" title="Ganti proyeksi perspektif/ortografis (O)">Ortografis</button></div><p id="caption" aria-live="polite"></p></nav><script src="vendor/three.min.js"></script><script src="gltf_loader.js"></script><script src="model_data.js"></script><script src="letters.js"></script><script src="lambang.js"></script><script src="permukaan.js"></script><script src="osm_data.js"></script><script src="kawasan_osm.js"></script><script src="pinggiran.js"></script><script src="suasana.js"></script><script src="scene.js"></script><script src="kamera.js"></script><script src="cahaya_ui.js"></script><script src="kontrol_ekstra.js"></script></html>

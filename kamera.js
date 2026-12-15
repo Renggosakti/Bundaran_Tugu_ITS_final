@@ -81,7 +81,7 @@ function updatePOI(time){
   const si=selector.selectedIndex-baseCount,on=si>=0&&si<POI.length;
   for(let i=0;i<POI.length;i++){const t=tags[i];t.classList.toggle('on',i===si);
     if(!showTags&&i!==si){t.style.display='none';continue}
-    const p=POI[i];tv.set(p[2],p[3]+(p[0].startsWith('Apartemen Pakuwon')?22:p[0].startsWith('Apartemen Olive')?80:p[0].startsWith('Gedung')?10:p[0]==='Gapura tiga pilar'?9:3),p[4]).project(camera);
+    const p=POI[i];tv.set(p[2],p[3]+(p[0].startsWith('Apartemen Pakuwon')?22:p[0].startsWith('Apartemen Olive')?80:p[0].startsWith('Gedung')?10:p[0]==='Gapura tiga pilar'?9:3),p[4]).project(typeof activeCam==='function'?activeCam():camera);
     if(tv.z>1||tv.z<-1||Math.abs(tv.x)>1.1||Math.abs(tv.y)>1.1){t.style.display='none';continue}
     t.style.display='block';t.style.left=((tv.x+1)/2*innerWidth)+'px';t.style.top=((1-tv.y)/2*innerHeight)+'px'}
 }
@@ -97,9 +97,15 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=canvas.onpointercancel=e=>{pointers.delete(e.pointerId);span=0};
 canvas.onwheel=e=>{e.preventDefault();manual();if(panorama)return;radius=clamp(radius*Math.exp(e.deltaY*.0012),3.5,150)};
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(typeof updateOrthoFrustum==='function')updateOrthoFrustum()}
 onresize=resize;resize();setView(0,true);
-function draw(){if(panorama){camera.position.set(6.9,2.62,6.1);camera.lookAt(camera.position.x+sin(yaw)*cos(pitch),camera.position.y+sin(pitch),camera.position.z+cos(yaw)*cos(pitch));renderer.render(scene,camera);return}camera.position.set(radius*sin(yaw)*cos(pitch),radius*sin(pitch),radius*cos(yaw)*cos(pitch)).add(focus);camera.lookAt(focus);renderer.render(scene,camera)}
+function draw(){
+  if(panorama){area.dome.visible=true;camera.position.set(6.9,2.62,6.1);camera.lookAt(camera.position.x+sin(yaw)*cos(pitch),camera.position.y+sin(pitch),camera.position.z+cos(yaw)*cos(pitch));renderer.render(scene,camera);return}
+  camera.position.set(radius*sin(yaw)*cos(pitch),radius*sin(pitch),radius*cos(yaw)*cos(pitch)).add(focus);camera.lookAt(focus);
+  const pakaiOrtho=typeof orthoAktif!=='undefined'&&orthoAktif;
+  if(pakaiOrtho){orthoCam.position.copy(camera.position);orthoCam.lookAt(focus);updateOrthoFrustum();area.dome.visible=false}else area.dome.visible=true;
+  renderer.render(scene,typeof activeCam==='function'?activeCam():camera);
+}
 $('photo').onclick=()=>{draw();canvas.toBlob(blob=>{if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ITS-'+selector.value.replaceAll(' ','-')+(night?'-malam':dusk?'-senja':'')+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)},'image/jpeg',.94)};
 const frameHooks=[];
 let previous=0;
