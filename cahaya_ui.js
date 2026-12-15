@@ -13,7 +13,7 @@ function syncLightUI(){
 // Dipanggil dari applyLight() setiap preset, slider, atau timelapse mengubah jam.
 function onLightMode(){syncLightUI()}
 let timelapseOn=false,timelapseAcc=0;
-const TIMELAPSE_SPEED=0.5; // jam per detik: 1 detik = 30 menit, siklus 24 jam = 48 detik
+const TIMELAPSE_SPEED=1; // jam per detik: 1 detik = 1 jam, siklus 24 jam = 24 detik
 function setTimelapse(on){
   timelapseOn=on;timelapseAcc=0;
   state(uiTimelapse,on);
