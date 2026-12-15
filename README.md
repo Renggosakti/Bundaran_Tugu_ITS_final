@@ -194,15 +194,3 @@ Semua model diinstansikan dan dinormalisasi skalanya di `kawasan_osm.js`; geomet
 | Hisyam Syafa Raditya | 5025241130 | _(isi)_ | _(isi)_ |
 | Muhammad Hilman Azhar | 5025241264 | _(isi)_ | _(isi)_ |
 | A. Wildan Kevin Assyauqi | 5025241265 | _(isi)_ | _(isi)_ |
-
-## Keterbatasan yang Diketahui
-
-- Kredit sumber untuk model `tank`, `pwa`, `pry`, `pco` belum ditemukan dan masih kosong; kredit `bus` dan `fbush` hasil pencocokan nama mesh/material dan perlu diverifikasi.
-- Sumber dan proses pembuatan tekstur di `permukaan.js` belum terdokumentasi di dalam repo; bagian sumber foto tekstur di atas perlu diisi.
-- Foto lapangan, perbandingan foto asli vs render, panel info Raycaster, serta efek hujan/bintang belum diimplementasikan.
-- Tidak ada panel slider cahaya manual terpisah; pengguna mengatur pencahayaan lewat jam 0–24 dan preset Siang/Sore/Malam.
-- Keyboard hanya untuk gerak kamera (WASD, panah, Q/E, Shift); tidak ada pintasan keyboard untuk tombol UI. Di layar ≤680 px panduan keyboard disembunyikan.
-- Koordinat kawasan memakai meter lokal; tinggi sebagian bangunan OSM diperkirakan, bukan hasil survei.
-- `Bundaran_ITS_offline.html` menduplikasi seluruh JS (±14 MB); setiap perubahan JS harus diikuti `python3 tools/bundle_offline.py`.
-- `kawasan_osm.js` merujuk kunci model `hedge` dan `tanaman` yang tidak ada di `MODEL_B64`; pemuatan keduanya gagal dan hanya memunculkan peringatan di konsol (bukan error).
-- `kawasan_data.js` tidak dimuat oleh `index.html` saat ini.
