@@ -15,13 +15,14 @@
 html,body{overflow:hidden}
 body{margin:0;font:14px/1.35 system-ui,sans-serif;color:var(--teks);background:#d8e2e2}
 canvas{display:block;touch-action:none;max-width:100vw;max-height:100dvh}
-header,#pengaturan,nav,#bantuan{
+header,#pengaturan,nav{
   background:var(--kaca);border:1px solid var(--garis);border-radius:var(--radius);
   box-shadow:var(--bayang);backdrop-filter:blur(10px) saturate(1.15);
   -webkit-backdrop-filter:blur(10px) saturate(1.15);
 }
 header{
   position:fixed;top:16px;left:16px;z-index:10;padding:10px 15px;pointer-events:none;
+  width:300px;max-width:calc(100vw - 32px);
 }
 h1{font:600 22px Georgia,serif;margin:0 0 2px;line-height:1.15}
 header small{font-size:12.5px;color:var(--teks-redup)}
@@ -80,8 +81,6 @@ kbd{
 input[type=range]{width:100%;margin:0;accent-color:var(--aksen);min-height:28px}
 #timelapse{width:100%;font-size:13px}
 .catatan{margin:0;color:var(--teks-redup);font-size:11.5px;line-height:1.4}
-.petunjuk-kbd{margin:0;color:var(--teks-redup);font-size:11px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-
 /* ---- isi Tampilan ---- */
 .ui-baris{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ui-label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--teks-redup)}
@@ -97,8 +96,6 @@ input[type=range]{width:100%;margin:0;accent-color:var(--aksen);min-height:28px}
 #proj span{padding:5px 9px;border-radius:5px;text-align:center;white-space:nowrap}
 #proj[aria-pressed="false"] .seg-persp,#proj[aria-pressed="true"] .seg-ortho{background:var(--aksen);color:var(--aksen-teks)}
 #photo{width:100%;font-size:13px}
-.hint-bantuan{margin:0;font-size:11.5px;color:var(--teks-redup);display:flex;align-items:center;gap:5px}
-
 /* ---- statistik di dalam Performa ---- */
 #statPanel{display:grid;gap:2px;padding-bottom:2px}
 #statPanel[hidden]{display:none}
@@ -107,28 +104,36 @@ input[type=range]{width:100%;margin:0;accent-color:var(--aksen);min-height:28px}
 .stat-baris span{color:var(--teks-redup)}
 .stat-baris b{font-variant-numeric:tabular-nums}
 
-/* ---- bar kamera bawah tengah ---- */
+/* ---- panel kamera di sisi kiri ---- */
 nav{
-  position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-  z-index:10;padding:9px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
-  gap:var(--gap-kecil);width:max-content;max-width:calc(100vw - 16px);
+  position:fixed;top:98px;left:16px;bottom:auto;transform:none;
+  z-index:10;padding:10px 12px;display:flex;flex-direction:column;align-items:stretch;
+  gap:8px;width:300px;max-width:calc(100vw - 32px);
 }
-.baris{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-.baris select{max-width:220px}
-#caption{flex-basis:100%;margin:0;font-size:12.5px;text-align:center;color:var(--teks-redup)}
+.baris{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;width:100%}
+.baris-pilih{
+  display:grid;grid-template-columns:36px minmax(0,1fr) 36px;
+  grid-template-areas:"objek objek objek" "prev view next";gap:6px;
+}
+#poi{grid-area:objek;width:100%}
+#prev{grid-area:prev;padding:0}
+#view{grid-area:view;width:100%;min-width:0;max-width:none}
+#next{grid-area:next;padding:0}
+.baris-aksi{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px}
+.baris-aksi button{padding:6px 8px;font-size:12.5px}
+#caption{
+  flex-basis:auto;margin:2px 0 0;padding-top:8px;border-top:1px solid var(--garis-lembut);
+  min-height:32px;font-size:12px;line-height:1.35;text-align:left;color:var(--teks-redup);
+}
+.panduan-keyboard{
+  display:grid;gap:5px;padding-top:8px;border-top:1px solid var(--garis-lembut);
+  font-size:11.5px;color:var(--teks-redup);
+}
+.panduan-judul{font-weight:600;color:var(--teks)}
+.panduan-baris{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panduan-tombol{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.panduan-baris kbd{background:#fffef8;border:1px solid var(--kontrol);border-radius:3px;padding:1px 5px;font:600 10.5px system-ui,sans-serif;color:var(--teks)}
 #reset{display:inline-flex;align-items:center;gap:5px}
-
-/* ---- panel bantuan keyboard ---- */
-#bantuan{
-  position:fixed;left:16px;top:92px;z-index:40;width:min(340px,calc(100vw - 32px));
-  max-height:calc(100dvh - 200px);overflow:auto;padding:11px 14px;font-size:13px;
-}
-#bantuan[hidden]{display:none}
-.bantuan-kepala{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
-.bantuan-kepala strong{font:600 15px Georgia,serif}
-.bantuan-kepala button{padding:4px 9px;font-size:12px;min-height:36px}
-#bantuan ul{margin:0;padding-left:17px;display:grid;gap:4px;line-height:1.4}
-#bantuan kbd{margin:0 1px}
 
 /* ---- label POI 3D ---- */
 #tags{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
@@ -144,7 +149,7 @@ nav{
 .tag.on{background:#c8431f;font-size:13px;z-index:2}
 
 @media(max-width:680px){
-  header{top:8px;left:8px;padding:8px 10px}
+  header{top:8px;left:8px;padding:8px 10px;width:auto;max-width:none}
   h1{font-size:17px}
   header small{font-size:11px}
   #pengaturan{
@@ -164,14 +169,17 @@ nav{
   #pengaturan:not(.terbuka) #pengaturanIsi{display:none}
   .acc-body{padding:2px 12px 12px}
   nav{
-    width:calc(100vw - 16px);padding:8px;gap:6px;flex-direction:column;flex-wrap:nowrap;
+    top:auto;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    width:calc(100vw - 16px);padding:8px;gap:6px;flex-direction:column;align-items:stretch;
   }
-  nav .baris{width:100%;flex-wrap:nowrap}
-  .baris-pilih select{flex:1 1 auto;min-width:0;max-width:none}
+  nav .baris{width:100%;flex-wrap:nowrap;justify-content:center}
+  .baris-pilih{display:flex;gap:6px}
+  .baris-pilih select,.baris-pilih #poi,.baris-pilih #view{flex:1 1 auto;width:auto;min-width:0;max-width:none}
+  .baris-aksi{display:flex}
   .baris-aksi button{flex:1 1 0;font-size:12px;padding:6px 8px}
-  #caption{font-size:11.5px}
+  #caption{flex-basis:100%;min-height:0;padding-top:0;border-top:0;font-size:11.5px;text-align:center}
+  .panduan-keyboard{display:none}
   button,select{font-size:12px;min-height:36px}
-  #bantuan{left:8px;right:8px;top:72px;width:auto;max-height:45dvh;font-size:12px;z-index:40}
 }
 </style>
 
@@ -193,11 +201,10 @@ nav{
       </button>
       <div id="panelWaktu" class="acc-body">
         <div id="tod" role="group" aria-label="Waktu">
-          <button data-m="0" aria-pressed="true" title="Siang (1)">Siang</button>
-          <button data-m="1" aria-pressed="false" title="Sore (2)">Sore</button>
-          <button data-m="2" aria-pressed="false" title="Malam (3)">Malam</button>
+          <button data-m="0" aria-pressed="true">Siang</button>
+          <button data-m="1" aria-pressed="false">Sore</button>
+          <button data-m="2" aria-pressed="false">Malam</button>
         </div>
-        <p class="petunjuk-kbd"><kbd>1</kbd> Siang <kbd>2</kbd> Sore <kbd>3</kbd> Malam</p>
         <div class="slider-baris">
           <label class="slider-kepala" for="jam"><span>Waktu</span><output id="jamOut">12:00</output></label>
           <input id="jam" type="range" min="0" max="24" step="0.25" value="12" aria-label="Jam pencahayaan">
@@ -213,23 +220,22 @@ nav{
       </button>
       <div id="panelTampilan" class="acc-body" hidden>
         <div class="ui-baris">
-          <span class="ui-label">Proyeksi <kbd>O</kbd></span>
-          <button id="proj" type="button" aria-pressed="false" title="Ganti proyeksi perspektif/ortografis (O)">
+          <span class="ui-label">Proyeksi</span>
+          <button id="proj" type="button" aria-pressed="false" title="Ganti proyeksi perspektif/ortografis">
             <span class="seg-persp">Perspektif</span><span class="seg-ortho">Ortografis</span>
           </button>
         </div>
         <div class="ui-tombol">
-          <button id="labels" type="button" aria-pressed="false">Label objek <kbd>L</kbd></button>
+          <button id="labels" type="button" aria-pressed="false">Label objek</button>
           <button id="breeze" type="button" aria-pressed="true">Angin dan air</button>
         </div>
         <button id="photo" type="button">Simpan foto</button>
-        <p class="hint-bantuan"><kbd>H</kbd> Bantuan keyboard lengkap</p>
       </div>
     </section>
 
     <section class="acc" id="accPerforma">
-      <button id="statistik" class="acc-header" type="button" aria-pressed="false" aria-expanded="false" aria-controls="statPanel" title="Statistik performa (F)">
-        <span class="acc-judul">Performa <kbd>F</kbd></span><span class="chev" aria-hidden="true">›</span>
+      <button id="statistik" class="acc-header" type="button" aria-pressed="false" aria-expanded="false" aria-controls="statPanel" title="Statistik performa">
+        <span class="acc-judul">Performa</span><span class="chev" aria-hidden="true">›</span>
       </button>
       <div id="statPanel" class="acc-body" hidden>
         <strong>Statistik</strong>
@@ -242,24 +248,6 @@ nav{
       </div>
     </section>
   </div>
-</aside>
-
-<aside id="bantuan" hidden aria-label="Bantuan tombol keyboard">
-  <div class="bantuan-kepala"><strong>Tombol keyboard</strong><button id="tutupBantuan" type="button">Tutup</button></div>
-  <ul>
-    <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: geser kamera (maju/mundur/kiri/kanan); di panorama memutar pandangan.</li>
-    <li><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>: putar/orbit kamera (yaw dan pitch).</li>
-    <li><kbd>Q</kbd> / <kbd>E</kbd>: turun/naikkan ketinggian kamera (tidak aktif di panorama).</li>
-    <li><kbd>+</kbd> / <kbd>-</kbd> (atau <kbd>=</kbd> dan <kbd>-</kbd>): zoom (tidak aktif di panorama).</li>
-    <li><kbd>Shift</kbd>: gerak 2× lebih cepat.</li>
-    <li><kbd>Spasi</kbd>: mulai/jeda tur.</li>
-    <li><kbd>O</kbd>: proyeksi perspektif/ortografis.</li>
-    <li><kbd>L</kbd>: label objek.</li>
-    <li><kbd>R</kbd>: reset kamera.</li>
-    <li><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd>: Siang / Sore / Malam.</li>
-    <li><kbd>H</kbd>: buka/tutup panel bantuan ini.</li>
-    <li><kbd>F</kbd>: buka/tutup statistik performa.</li>
-  </ul>
 </aside>
 
 <nav aria-label="Kontrol kamera">
@@ -293,9 +281,16 @@ nav{
   <div class="baris baris-aksi">
     <button id="play" type="button" aria-pressed="false">Mulai tur</button>
     <button id="tour" type="button" aria-pressed="false">Orbit</button>
-    <button id="reset" type="button" title="Reset kamera (R)">Reset <kbd aria-hidden="true">R</kbd></button>
+    <button id="reset" type="button" title="Reset kamera">Reset</button>
   </div>
   <p id="caption" aria-live="polite"></p>
+  <div class="panduan-keyboard" aria-label="Panduan keyboard">
+    <div class="panduan-judul">Panduan keyboard</div>
+    <div class="panduan-baris"><span class="panduan-tombol"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Geser kamera</span></div>
+    <div class="panduan-baris"><span class="panduan-tombol"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></span><span>Orbit kamera</span></div>
+    <div class="panduan-baris"><span class="panduan-tombol"><kbd>Q</kbd>/<kbd>E</kbd></span><span>Turun / naik</span></div>
+    <div class="panduan-baris"><span class="panduan-tombol"><kbd>Shift</kbd></span><span>Gerak 2× lebih cepat</span></div>
+  </div>
 </nav>
 
 <script src="vendor/three.min.js"></script>

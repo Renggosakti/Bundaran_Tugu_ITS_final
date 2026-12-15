@@ -21,12 +21,9 @@ function setOrtho(on){
 }
 projBtn.onclick=()=>setOrtho(!orthoAktif);
 
-// ---- keyboard: gerak kontinu lewat keysDown + frameHooks, pintasan sekali tekan ----
+// ---- keyboard: hanya gerak kamera (WASD, panah, Q/E) dan Shift pengganda kecepatan ----
 const keysDown=new Set();
 let shiftDown=false;
-const helpPanel=$('bantuan');
-function toggleHelp(force){helpPanel.hidden=force!=null?!force:!helpPanel.hidden}
-$('tutupBantuan').onclick=()=>toggleHelp(false);
 
 function aksiGerak(e){
   const c=e.code||'',k=(e.key||'').toLowerCase();
@@ -40,35 +37,18 @@ function aksiGerak(e){
   if(c==='KeyD'||k==='d')return 'geserKanan';
   if(c==='KeyE'||k==='e')return 'atas';
   if(c==='KeyQ'||k==='q')return 'bawah';
-  if(c==='Equal'||c==='NumpadAdd'||k==='+'||k==='=')return 'dekat';
-  if(c==='Minus'||c==='NumpadSubtract'||k==='-'||k==='_')return 'jauh';
   return null;
 }
 function isIgnoredTarget(e){
   const t=e.target,tag=t&&t.tagName?t.tagName.toLowerCase():'';
-  if(tag==='input'||tag==='select'||tag==='textarea'||(t&&t.isContentEditable))return true;
-  const sp=e.code==='Space'||e.key===' '||e.key==='Spacebar';
-  if(sp&&tag==='button')return true;
-  return false;
+  return tag==='input'||tag==='select'||tag==='textarea'||(t&&t.isContentEditable);
 }
-function pilihWaktu(mode){document.querySelector(`#tod button[data-m="${mode}"]`)?.click()}
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(isIgnoredTarget(e))return;
   shiftDown=e.shiftKey;
   const gerak=aksiGerak(e);
-  if(gerak){manual();keysDown.add(gerak);e.preventDefault();return}
-  if(e.repeat)return;
-  const c=e.code||'',k=(e.key||'').toLowerCase();
-  if(c==='Space'||k===' '||k==='spacebar'){e.preventDefault();play.click();return}
-  if(c==='KeyO'||k==='o'){e.preventDefault();setOrtho(!orthoAktif);return}
-  if(c==='KeyL'||k==='l'){e.preventDefault();$('labels').click();return}
-  if(c==='KeyR'||k==='r'){e.preventDefault();$('reset').click();return}
-  if(c==='KeyH'||k==='h'){e.preventDefault();toggleHelp();return}
-  if(c==='KeyF'||k==='f'){e.preventDefault();if(typeof toggleStatistik==='function')toggleStatistik();return}
-  if(c==='Digit1'||c==='Numpad1'||k==='1'){e.preventDefault();pilihWaktu(0);return}
-  if(c==='Digit2'||c==='Numpad2'||k==='2'){e.preventDefault();pilihWaktu(1);return}
-  if(c==='Digit3'||c==='Numpad3'||k==='3'){e.preventDefault();pilihWaktu(2);return}
+  if(gerak){manual();keysDown.add(gerak);e.preventDefault();}
 });
 addEventListener('keyup',e=>{
   shiftDown=e.shiftKey;
@@ -78,16 +58,16 @@ addEventListener('keyup',e=>{
 });
 addEventListener('blur',()=>{keysDown.clear();shiftDown=false});
 
-// Kecepatan gerak keyboard: orbit (rad/s), geser (m/s), naik-turun (m/s), zoom (/s).
+// Kecepatan gerak keyboard: orbit (rad/s), geser (m/s), naik-turun (m/s).
 // Shift menggandakan kecepatan. Di panorama kamera tetap di tempat: WASD dan panah memutar pandangan.
-const KECEPATAN={yaw:1.4,pitch:.9,zoom:1.1,geser:14,vertikal:8};
+const KECEPATAN={yaw:1.4,pitch:.9,geser:14,vertikal:8};
 const BATAS_GESER=180,BATAS_TINGGI=[0,120];
 frameHooks.push(dt=>{
   if(!keysDown.size)return;
   const pkiri=keysDown.has('putarKiri'),pkanan=keysDown.has('putarKanan'),pnaik=keysDown.has('putarNaik'),pturun=keysDown.has('putarTurun');
   const maju=keysDown.has('maju'),mundur=keysDown.has('mundur'),gkiri=keysDown.has('geserKiri'),gkanan=keysDown.has('geserKanan');
-  const atas=keysDown.has('atas'),bawah=keysDown.has('bawah'),dekat=keysDown.has('dekat'),jauh=keysDown.has('jauh');
-  if(!(pkiri||pkanan||pnaik||pturun||maju||mundur||gkiri||gkanan||atas||bawah||dekat||jauh))return;
+  const atas=keysDown.has('atas'),bawah=keysDown.has('bawah');
+  if(!(pkiri||pkanan||pnaik||pturun||maju||mundur||gkiri||gkanan||atas||bawah))return;
   manual();
   const faktor=shiftDown?2:1;
   if(panorama){
@@ -98,7 +78,6 @@ frameHooks.push(dt=>{
   }
   if(pkiri!==pkanan)yaw+=(pkanan?1:-1)*KECEPATAN.yaw*dt*faktor;
   if(pnaik!==pturun)pitch=clamp(pitch+(pnaik?1:-1)*KECEPATAN.pitch*dt*faktor,.025,1.54);
-  if(dekat!==jauh)radius=clamp(radius*Math.exp((jauh?1:-1)*KECEPATAN.zoom*dt*faktor),3.5,150);
   const langkah=KECEPATAN.geser*dt*faktor;
   const depan=(maju?1:0)-(mundur?1:0),samping=(gkanan?1:0)-(gkiri?1:0);
   if(depan||samping){
