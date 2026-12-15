@@ -153,7 +153,7 @@ function updatePOI(time){
   }
 }
 
-let activity=!reduced.matches;
+let activity=true;
 state($('breeze'),activity);
 $('breeze').onclick=()=>{activity=!activity;state($('breeze'),activity)};
 
