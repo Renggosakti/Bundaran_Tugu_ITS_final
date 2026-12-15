@@ -2,19 +2,44 @@
 // Koordinat: meter lokal dengan pusat di bundaran, x = -timur, z = utara, y = atas.
 // Tinggi bangunan hanya diketahui dari tag OSM yang ada (Olive Tower, asrama, Fakultas Kedokteran, masjid);
 // selebihnya diperkirakan dari luas dan posisi, jadi bukan ukuran survei.
+// Tempelkan tekstur daun prosedural ke material pohon lewat onBeforeCompile (vertex + fragment shader).
 function leafify(m){
   if(!window.__leafTex){
-    const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#9a9a9a';g.fillRect(0,0,256,256);
-    let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
-    for(let i=0;i<1500;i++){const x=r()*256,y=r()*256,a=r()*6.28,l=3+r()*7,w=1.4+r()*2.6,v=Math.floor(70+r()*150);
-      g.fillStyle='rgb('+v+','+v+','+v+')';for(const [dx,dy] of [[0,0],[256,0],[-256,0],[0,256],[0,-256]]){g.beginPath();g.ellipse(x+dx,y+dy,l,w,a,0,6.283);g.fill()}}
-    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;window.__leafTex=t;
+    const c=document.createElement('canvas');
+    c.width=c.height=256;
+    const g=c.getContext('2d');
+    g.fillStyle='#9a9a9a';
+    g.fillRect(0,0,256,256);
+    let s=7;
+    const r=()=>(s=(s*16807)%2147483647)/2147483647;
+    for(let i=0;i<1500;i++){
+      const x=r()*256,y=r()*256,a=r()*6.28,l=3+r()*7,w=1.4+r()*2.6,v=Math.floor(70+r()*150);
+      g.fillStyle='rgb('+v+','+v+','+v+')';
+      for(const [dx,dy] of [[0,0],[256,0],[-256,0],[0,256],[0,-256]]){
+        g.beginPath();
+        g.ellipse(x+dx,y+dy,l,w,a,0,6.283);
+        g.fill();
+      }
+    }
+    const t=new THREE.CanvasTexture(c);
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    t.anisotropy=8;
+    window.__leafTex=t;
   }
   const prev=m.onBeforeCompile;
-  m.onBeforeCompile=sh=>{if(prev)prev(sh);sh.uniforms.leafMap={value:window.__leafTex};
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;varying vec3 vLN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position;vLN=normal;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLP;varying vec3 vLN;uniform sampler2D leafMap;').replace('#include <color_fragment>','#include <color_fragment>\n{vec3 w=pow(abs(normalize(vLN)),vec3(4.));w/=(w.x+w.y+w.z);vec3 t=texture2D(leafMap,vLP.zy*.5).rgb*w.x+texture2D(leafMap,vLP.xz*.5).rgb*w.y+texture2D(leafMap,vLP.xy*.5).rgb*w.z;diffuseColor.rgb*=t*1.5;}')};
-  m.customProgramCacheKey=()=>'leafify';m.needsUpdate=true;return m;
+  m.onBeforeCompile=sh=>{
+    if(prev)prev(sh);
+    sh.uniforms.leafMap={value:window.__leafTex};
+    sh.vertexShader=sh.vertexShader
+      .replace('#include <common>','#include <common>\nvarying vec3 vLP;varying vec3 vLN;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position;vLN=normal;');
+    sh.fragmentShader=sh.fragmentShader
+      .replace('#include <common>','#include <common>\nvarying vec3 vLP;varying vec3 vLN;uniform sampler2D leafMap;')
+      .replace('#include <color_fragment>','#include <color_fragment>\n{vec3 w=pow(abs(normalize(vLN)),vec3(4.));w/=(w.x+w.y+w.z);vec3 t=texture2D(leafMap,vLP.zy*.5).rgb*w.x+texture2D(leafMap,vLP.xz*.5).rgb*w.y+texture2D(leafMap,vLP.xy*.5).rgb*w.z;diffuseColor.rgb*=t*1.5;}');
+  };
+  m.customProgramCacheKey=()=>'leafify';
+  m.needsUpdate=true;
+  return m;
 }
 window.leafify=leafify;
 function buatKawasanOSM(T,D){
@@ -1243,11 +1268,23 @@ function buatKawasanOSM(T,D){
         [[0,'bus'],[3,'tank'],[7,'bus'],[12,'tank'],[18,'bus']].forEach(([r,k])=>{if(byD[r]!==undefined)kind[byD[r]]=k});
         veh.forEach((v,i)=>{adv(v,0);if(kind[i]==='tank')v.v=3.5;else if(kind[i]==='bus')v.v=Math.min(v.v,5.5);v.c=pick(cc);v.kind=kind[i];
           (kind[i]==='bus'?busSpots:kind[i]==='tank'?tankSpots:carSpots).push(v)});
-        const q=new T.Quaternion(),ax=new T.Vector3(0,1,0),P=new T.Vector3(),S1=new T.Vector3(1,1,1),tmp=new T.Matrix4();
+        const q=new T.Quaternion(),ax=new T.Vector3(0,1,0);
+        const P=new T.Vector3(),S1=new T.Vector3(1,1,1),tmp=new T.Matrix4();
+        // Kendaraan bergerak di jalur tertutup: posisi dihitung di JS, tiap instance memakai
+        // Matrix4.compose(posisi, rotasi Y, skala) agar transformasi hierarkis tetap murah.
         root.userData.tick=dt=>{
-          for(const k in fleet){const F=fleet[k];if(!F.parts.length)continue;
-            const Ms=F.list.map(v=>{adv(v,dt);return new T.Matrix4().compose(P.set(v.x,v.y,v.z),q.setFromAxisAngle(ax,v.rot),S1)});
-            for(const p of F.parts){Ms.forEach((M,i)=>p.m.setMatrixAt(i,tmp.multiplyMatrices(M,p.base)));p.m.instanceMatrix.needsUpdate=true}}
+          for(const k in fleet){
+            const F=fleet[k];
+            if(!F.parts.length)continue;
+            const Ms=F.list.map(v=>{
+              adv(v,dt);
+              return new T.Matrix4().compose(P.set(v.x,v.y,v.z),q.setFromAxisAngle(ax,v.rot),S1);
+            });
+            for(const p of F.parts){
+              Ms.forEach((M,i)=>p.m.setMatrixAt(i,tmp.multiplyMatrices(M,p.base)));
+              p.m.instanceMatrix.needsUpdate=true;
+            }
+          }
         };
         root.userData.fleet=fleet;
       }
