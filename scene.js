@@ -276,8 +276,11 @@ const lenses=mat(0xffeed4,{emissive:0xffc885,emissiveIntensity:.05});
 for(let i=0;i<8;i++){const a=tau*i/8,r=5.38;mesh(new T.CylinderGeometry(.13,.14,.12,12),stone,r*sin(a),gardenHeight(r)+.065,r*cos(a));mesh(new T.CylinderGeometry(.096,.096,.016,12),lenses,r*sin(a),gardenHeight(r)+.132,r*cos(a))}
 const uplights=[];
 for(let i=0;i<3;i++){const a=i*tau/3;const lamp=new T.PointLight(0xffb367,0,11,2);lamp.position.set(2.3*sin(a),1.65,2.3*cos(a));scene.add(lamp);uplights.push(lamp)}
+const spot=new T.SpotLight(0xffd9a0,0,40,.5,.6,1.5);
+spot.position.set(-16,6,-16);spot.target.position.set(-20.6,3.2,-21.3);spot.castShadow=false;scene.add(spot,spot.target);
 function daylight(dusk,night){
   const dk=!!dusk||!!night;
+  spot.intensity=night?60:(dusk?35:0);
   for(const lamp of uplights)lamp.intensity=night?34:(dusk?27:0);
   lenses.emissiveIntensity=night?3.2:(dusk?2.6:.04);
   sun.position.set(...(night?[-30,26,14]:dusk?[32,10,-19]:[-24,43,21]));
