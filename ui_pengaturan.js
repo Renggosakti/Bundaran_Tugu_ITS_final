@@ -1,4 +1,4 @@
-// Tata letak UI: accordion panel Pengaturan, bottom sheet mobile, dan tombol Escape.
+// Tata letak UI: accordion panel Pengaturan dan bottom sheet mobile.
 // Tidak mengubah logika 3D; hanya mengatur buka/tutup node panel yang sudah ada.
 const panelPengaturan=$('pengaturan');
 const tombolPengaturan=$('tombolPengaturan');
@@ -13,18 +13,6 @@ function aturBagian(header,open){
   if(body)body.hidden=!open;
 }
 
-function tutupBagianLain(kecuali){
-  for(const h of headerAccordion){
-    if(h===kecuali)continue;
-    if(h.id==='statistik'){
-      if(typeof statOn!=='undefined'&&statOn&&typeof toggleStatistik==='function')toggleStatistik(false);
-      else aturBagian(h,false);
-    }else{
-      aturBagian(h,false);
-    }
-  }
-}
-
 function aturPanel(buka){
   pengaturanBuka=!!buka;
   tombolPengaturan.setAttribute('aria-expanded',String(pengaturanBuka));
@@ -33,26 +21,17 @@ function aturPanel(buka){
   panelPengaturan.classList.toggle('lipat',!pengaturanBuka);
 }
 
-// Dipanggil statistik.js saat tombol Performa/#statistik atau F mengubah status.
+// Dipanggil statistik.js saat tombol Performa/#statistik mengubah status.
 function onStatistikToggle(on){
-  const h=$('statistik');
-  aturBagian(h,on);
-  if(on){
-    for(const other of headerAccordion)if(other!==h)aturBagian(other,false);
-    if(!pengaturanBuka)aturPanel(true);
-  }
+  aturBagian($('statistik'),on);
+  if(on&&!pengaturanBuka)aturPanel(true);
 }
 
+// Setiap bagian dapat dibuka/ditutup secara independen (boleh beberapa terbuka bersamaan).
 for(const h of headerAccordion){
   if(h.id==='statistik')continue;
   h.addEventListener('click',()=>{
-    const buka=h.getAttribute('aria-expanded')!=='true';
-    if(buka){
-      tutupBagianLain(h);
-      aturBagian(h,true);
-    }else{
-      aturBagian(h,false);
-    }
+    aturBagian(h,h.getAttribute('aria-expanded')!=='true');
   });
 }
 
@@ -62,17 +41,3 @@ mediaSempit.addEventListener('change',()=>aturPanel(!mediaSempit.matches));
 // Pastikan status awal semua bagian konsisten dengan atribut di HTML.
 for(const h of headerAccordion)aturBagian(h,h.getAttribute('aria-expanded')==='true');
 aturPanel(pengaturanBuka);
-
-addEventListener('keydown',e=>{
-  if(e.key!=='Escape')return;
-  const bantuan=$('bantuan');
-  if(bantuan&&!bantuan.hidden){
-    if(typeof toggleHelp==='function')toggleHelp(false);
-    else bantuan.hidden=true;
-    return;
-  }
-  if(pengaturanBuka){
-    aturPanel(false);
-    tombolPengaturan.focus();
-  }
-});
