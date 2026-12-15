@@ -6,6 +6,7 @@ const projBtn=$('proj');
 const orthoCam=new T.OrthographicCamera(-1,1,1,-1,.1,1600);
 let orthoAktif=false;
 function activeCam(){return orthoAktif&&!panorama?orthoCam:camera}
+// Frustum ortografik mengikuti fov dan radius kamera perspektif agar ukuran objek tetap konsisten.
 function updateOrthoFrustum(){
   const h=radius*Math.tan(camera.fov*Math.PI/360),w=h*camera.aspect;
   orthoCam.left=-w;orthoCam.right=w;orthoCam.top=h;orthoCam.bottom=-h;
