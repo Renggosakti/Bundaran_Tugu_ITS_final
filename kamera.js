@@ -111,8 +111,8 @@ POI.forEach((p,i)=>{
   o.textContent=nm;
   poiSel.appendChild(o);
   const o2=document.createElement('option');
-  o2.textContent='⌖ '+nm;
-  selector.appendChild(o2);
+  o2.textContent=nm;
+  ($('viewPoiGroup')||selector).appendChild(o2);
 });
 poiSel.onchange=()=>{
   if(poiSel.value!=='')choose(+poiSel.value);

@@ -1,64 +1,317 @@
-<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Bundaran Tugu ITS · Mulyosari</title>
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bundaran ITS - Mulyosari</title>
 <style>
-*{box-sizing:border-box}html,body{overflow:hidden}body{margin:0;font:15px system-ui,sans-serif;color:#233731;background:#d8e2e2}canvas{display:block;touch-action:none;max-width:100vw;max-height:100dvh}
-header,nav{position:fixed;z-index:1;background:#faf9f1f5;border:1px solid #a9aea3;box-shadow:0 3px 20px #102b2421}
-header{top:16px;left:16px;border-radius:5px;padding:10px 15px;pointer-events:none}h1{font:600 22px Georgia,serif;margin:0 0 2px}small,#caption{color:#506158}
-nav{bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;border-radius:8px;padding:9px 12px}
-.row{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}button,select{background:#fffef8;border:1px solid #bec5b8;border-radius:4px;padding:7px 9px;color:inherit;font:inherit;cursor:pointer}button:hover,select:hover{border-color:#52776a}button[aria-pressed=true],#play{background:#254d40;color:white}#caption{font-size:13px;text-align:center;margin:6px 0 0}
-@media(max-width:680px){header{top:8px;left:8px}h1{font-size:18px}nav{width:96vw;padding:7px}button,select{font-size:12px;min-height:34px}#caption{font-size:12px}select{max-width:48vw}}
-#tags{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}.tag{position:absolute;transform:translate(-50%,-100%);background:#14302acc;color:#fff;font:600 12px system-ui,sans-serif;padding:3px 8px;border-radius:12px;white-space:nowrap;border:1px solid #ffffff88;box-shadow:0 2px 8px #0005}.tag:after{content:'';position:absolute;left:50%;top:100%;border:5px solid transparent;border-top-color:#14302acc;transform:translateX(-50%)}.tag.on{background:#c8431f;font-size:13px;z-index:2}
-#tod{position:fixed;top:16px;right:16px;z-index:2;display:flex;gap:2px;padding:3px;border-radius:999px;background:#ffffff26;border:1px solid #ffffff66;backdrop-filter:blur(8px) saturate(1.3);-webkit-backdrop-filter:blur(8px) saturate(1.3);box-shadow:0 2px 14px #0003}#tod button{background:transparent;border:0;border-radius:999px;padding:6px 14px;color:#fff;text-shadow:0 1px 3px #0009;font-weight:600}#tod button:hover{background:#ffffff2e}#tod button[aria-pressed=true]{background:#ffffff59;color:#fff}nav{background:#faf9f1c4;backdrop-filter:blur(6px)}
-#cahaya{position:fixed;top:62px;right:16px;z-index:2;width:270px;max-width:calc(100vw - 16px);font-size:13px;color:#233731;background:#faf9f1f5;border:1px solid #a9aea3;border-radius:6px;box-shadow:0 3px 20px #102b2421;backdrop-filter:blur(6px)}
-#cahaya summary{cursor:pointer;padding:8px 12px;font-weight:600;user-select:none}
-#cahaya[open] summary{border-bottom:1px solid #d8dcd3}
-.cahaya-isi{display:grid;gap:6px;padding:9px 12px 11px}
-.cahaya-isi input[type=range]{width:100%;margin:0;accent-color:#254d40}
-.cahaya-isi button{width:100%;padding:6px 9px;font-size:13px}
-.cahaya-isi p{margin:0;color:#506158;font-size:11.5px;line-height:1.35}
-#jamOut{font-weight:600;color:#254d40}
-@media(max-width:680px){#cahaya{top:50px;right:8px;width:min(270px,calc(100vw - 16px));max-height:calc(100dvh - 180px);overflow:auto;font-size:12px}.cahaya-isi{padding:7px 10px 9px}}
-#bantuan{position:fixed;left:16px;top:86px;z-index:3;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 190px);overflow:auto;background:#faf9f1f5;border:1px solid #a9aea3;border-radius:6px;box-shadow:0 3px 20px #102b2421;padding:11px 14px;font-size:13px;color:#233731;backdrop-filter:blur(6px)}
+:root{
+  --teks:#233731;--teks-redup:#506158;--aksen:#254d40;--aksen-teks:#fff;
+  --kaca:rgba(250,249,241,.92);--kaca-padat:#faf9f1;
+  --garis:#a9aea3;--garis-lembut:#d8dcd3;--kontrol:#bec5b8;
+  --bayang:0 4px 24px rgba(16,43,36,.16);
+  --radius:10px;--gap:12px;--gap-kecil:8px;
+}
+*{box-sizing:border-box}
+html,body{overflow:hidden}
+body{margin:0;font:14px/1.35 system-ui,sans-serif;color:var(--teks);background:#d8e2e2}
+canvas{display:block;touch-action:none;max-width:100vw;max-height:100dvh}
+header,#pengaturan,nav,#bantuan{
+  background:var(--kaca);border:1px solid var(--garis);border-radius:var(--radius);
+  box-shadow:var(--bayang);backdrop-filter:blur(10px) saturate(1.15);
+  -webkit-backdrop-filter:blur(10px) saturate(1.15);
+}
+header{
+  position:fixed;top:16px;left:16px;z-index:10;padding:10px 15px;pointer-events:none;
+}
+h1{font:600 22px Georgia,serif;margin:0 0 2px;line-height:1.15}
+header small{font-size:12.5px;color:var(--teks-redup)}
+button,select{
+  min-height:36px;background:#fffef8;border:1px solid var(--kontrol);border-radius:6px;
+  padding:6px 10px;color:inherit;font:inherit;cursor:pointer;
+}
+button:hover,select:hover{border-color:#52776a}
+button[aria-pressed="true"]{background:var(--aksen);color:var(--aksen-teks);border-color:var(--aksen)}
+:focus-visible{outline:2px solid var(--aksen);outline-offset:2px}
+kbd{
+  font:600 10.5px system-ui,sans-serif;background:#fffef8;border:1px solid var(--kontrol);
+  border-radius:3px;padding:1px 5px;color:#34453e;white-space:nowrap;
+}
+
+/* ---- panel Pengaturan kanan atas / bottom sheet ---- */
+#pengaturan{
+  position:fixed;top:16px;right:16px;z-index:20;width:310px;
+  max-width:calc(100vw - 16px);max-height:calc(100dvh - 100px);overflow:auto;
+}
+#pengaturan.lipat{width:auto}
+#tombolPengaturan{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px;border:0;border-radius:var(--radius);background:transparent;
+  font-weight:700;font-size:14px;min-height:42px;
+}
+#pengaturan.lipat #tombolPengaturan{width:auto}
+.chev{display:inline-block;transition:transform .15s ease;color:var(--teks-redup)}
+[aria-expanded="true"]>.chev{transform:rotate(90deg)}
+#pengaturanIsi[hidden]{display:none}
+#pengaturanIsi{border-top:1px solid var(--garis-lembut)}
+.acc{border-bottom:1px solid var(--garis-lembut)}
+.acc:last-child{border-bottom:0}
+.acc-header{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px;min-height:40px;border:0;border-radius:0;background:transparent;
+  text-align:left;font-weight:600;font-size:13px;
+}
+.acc-header:hover{background:#ffffff55}
+.acc-header[aria-pressed="true"]{background:transparent;color:var(--teks);border-color:transparent}
+.acc-header kbd{margin-left:4px}
+.acc-judul{display:flex;align-items:center;gap:4px}
+.acc-body{padding:2px 12px 12px;display:grid;gap:10px}
+.acc-body[hidden]{display:none}
+
+/* ---- isi Waktu & Cahaya ---- */
+#tod{display:flex;gap:2px;padding:3px;border-radius:8px;background:#e7ebe2;border:1px solid #c5ccc0}
+#tod button{
+  flex:1;min-height:36px;border:0;border-radius:5px;background:transparent;
+  padding:5px 8px;font-weight:600;color:var(--teks);
+}
+#tod button[aria-pressed="true"]{background:var(--aksen);color:var(--aksen-teks)}
+.slider-baris{display:grid;gap:4px}
+.slider-kepala{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--teks-redup)}
+#jamOut{font-weight:700;color:var(--aksen);font-size:13px}
+input[type=range]{width:100%;margin:0;accent-color:var(--aksen);min-height:28px}
+#timelapse{width:100%;font-size:13px}
+.catatan{margin:0;color:var(--teks-redup);font-size:11.5px;line-height:1.4}
+.petunjuk-kbd{margin:0;color:var(--teks-redup);font-size:11px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+
+/* ---- isi Tampilan ---- */
+.ui-baris{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ui-label{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--teks-redup)}
+.ui-tombol{display:flex;gap:8px;flex-wrap:wrap}
+.ui-tombol button{flex:1 1 auto;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.ui-tombol button[aria-pressed="true"] kbd{background:#ffffff33;border-color:#ffffff55;color:#fff}
+#proj{
+  display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;min-height:36px;
+  background:#e7ebe2;border:1px solid #c5ccc0;border-radius:8px;
+  font-size:12.5px;font-weight:600;
+}
+#proj[aria-pressed="true"]{background:#e7ebe2;color:var(--teks);border-color:#c5ccc0}
+#proj span{padding:5px 9px;border-radius:5px;text-align:center;white-space:nowrap}
+#proj[aria-pressed="false"] .seg-persp,#proj[aria-pressed="true"] .seg-ortho{background:var(--aksen);color:var(--aksen-teks)}
+#photo{width:100%;font-size:13px}
+.hint-bantuan{margin:0;font-size:11.5px;color:var(--teks-redup);display:flex;align-items:center;gap:5px}
+
+/* ---- statistik di dalam Performa ---- */
+#statPanel{display:grid;gap:2px;padding-bottom:2px}
+#statPanel[hidden]{display:none}
+#statPanel strong{font-size:12px;font-weight:600;color:var(--teks-redup);margin-bottom:2px}
+.stat-baris{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.55}
+.stat-baris span{color:var(--teks-redup)}
+.stat-baris b{font-variant-numeric:tabular-nums}
+
+/* ---- bar kamera bawah tengah ---- */
+nav{
+  position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  z-index:10;padding:9px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:var(--gap-kecil);width:max-content;max-width:calc(100vw - 16px);
+}
+.baris{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.baris select{max-width:220px}
+#caption{flex-basis:100%;margin:0;font-size:12.5px;text-align:center;color:var(--teks-redup)}
+#reset{display:inline-flex;align-items:center;gap:5px}
+
+/* ---- panel bantuan keyboard ---- */
+#bantuan{
+  position:fixed;left:16px;top:92px;z-index:40;width:min(340px,calc(100vw - 32px));
+  max-height:calc(100dvh - 200px);overflow:auto;padding:11px 14px;font-size:13px;
+}
 #bantuan[hidden]{display:none}
 .bantuan-kepala{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .bantuan-kepala strong{font:600 15px Georgia,serif}
-.bantuan-kepala button{padding:3px 8px;font-size:12px}
-#bantuan ul{margin:0;padding-left:17px;display:grid;gap:4px;line-height:1.35}
-#bantuan kbd{font:600 11px system-ui,sans-serif;background:#fffef8;border:1px solid #bec5b8;border-radius:3px;padding:1px 5px}
-@media(max-width:680px){#bantuan{left:8px;right:8px;top:78px;width:auto;max-height:45dvh;font-size:12px}}
-#statPanel{position:fixed;left:16px;bottom:96px;z-index:3;width:190px;background:#faf9f1f5;border:1px solid #a9aea3;border-radius:6px;box-shadow:0 3px 20px #102b2421;padding:9px 12px;font-size:12.5px;color:#233731;backdrop-filter:blur(6px)}
-#statPanel[hidden]{display:none}
-#statPanel strong{display:block;font:600 14px Georgia,serif;margin-bottom:5px}
-.stat-baris{display:flex;justify-content:space-between;gap:10px;line-height:1.5}
-.stat-baris span{color:#506158}
-.stat-baris b{font-variant-numeric:tabular-nums}
-@media(max-width:680px){#statPanel{left:8px;bottom:160px;width:172px;font-size:11.5px}}
-</style><div id="tags"></div><div id="tod" role="group" aria-label="Waktu"><button data-m="0" aria-pressed="true">Siang</button><button data-m="1" aria-pressed="false">Sore</button><button data-m="2" aria-pressed="false">Malam</button></div><header><h1>Bundaran Tugu ITS</h1><small>Gerbang Mulyosari · Surabaya</small></header>
-<details id="cahaya"><summary>Waktu <output id="jamOut">12:00</output></summary><div class="cahaya-isi">
-<input id="jam" type="range" min="0" max="24" step="0.25" value="12" aria-label="Jam pencahayaan">
-<button id="timelapse" type="button" aria-pressed="false" title="24 jam dalam 24 detik">Mulai timelapse</button>
-<p>Lampu taman, lampu jalan, dan sorot lambang menyala pukul 17.30–05.00.</p>
-</div></details>
-<aside id="bantuan" hidden aria-label="Bantuan tombol keyboard"><div class="bantuan-kepala"><strong>Tombol keyboard</strong><button id="tutupBantuan" type="button">Tutup</button></div>
-<ul>
-<li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: geser kamera (maju/mundur/kiri/kanan); di panorama memutar pandangan.</li>
-<li><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>: putar/orbit kamera (yaw dan pitch).</li>
-<li><kbd>Q</kbd> / <kbd>E</kbd>: turun/naikkan ketinggian kamera (tidak aktif di panorama).</li>
-<li><kbd>+</kbd> / <kbd>-</kbd> (atau <kbd>=</kbd> dan <kbd>-</kbd>): zoom (tidak aktif di panorama).</li>
-<li><kbd>Shift</kbd>: gerak 2× lebih cepat.</li>
-<li><kbd>Spasi</kbd>: mulai/jeda tur.</li>
-<li><kbd>O</kbd>: proyeksi perspektif/ortografis.</li>
-<li><kbd>L</kbd>: label objek.</li>
-<li><kbd>R</kbd>: reset kamera.</li>
-<li><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd>: Siang / Sore / Malam.</li>
-<li><kbd>H</kbd>: buka/tutup panel bantuan ini.</li>
-<li><kbd>F</kbd>: buka/tutup statistik performa.</li>
-</ul></aside>
-<aside id="statPanel" hidden aria-label="Statistik performa"><strong>Statistik</strong>
-<div class="stat-baris"><span>FPS</span><b id="statFps">–</b></div>
-<div class="stat-baris"><span>ms/frame</span><b id="statMs">–</b></div>
-<div class="stat-baris"><span>Draw call</span><b id="statCalls">–</b></div>
-<div class="stat-baris"><span>Segitiga</span><b id="statTris">–</b></div>
-<div class="stat-baris"><span>Geometri</span><b id="statGeo">–</b></div>
-<div class="stat-baris"><span>Tekstur</span><b id="statTex">–</b></div>
+.bantuan-kepala button{padding:4px 9px;font-size:12px;min-height:36px}
+#bantuan ul{margin:0;padding-left:17px;display:grid;gap:4px;line-height:1.4}
+#bantuan kbd{margin:0 1px}
+
+/* ---- label POI 3D ---- */
+#tags{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.tag{
+  position:absolute;transform:translate(-50%,-100%);background:#14302acc;color:#fff;
+  font:600 12px system-ui,sans-serif;padding:3px 8px;border-radius:12px;white-space:nowrap;
+  border:1px solid #ffffff88;box-shadow:0 2px 8px #0005;
+}
+.tag:after{
+  content:'';position:absolute;left:50%;top:100%;border:5px solid transparent;
+  border-top-color:#14302acc;transform:translateX(-50%);
+}
+.tag.on{background:#c8431f;font-size:13px;z-index:2}
+
+@media(max-width:680px){
+  header{top:8px;left:8px;padding:8px 10px}
+  h1{font-size:17px}
+  header small{font-size:11px}
+  #pengaturan{
+    top:8px;right:8px;width:auto;max-width:calc(100vw - 16px);max-height:calc(100dvh - 24px);
+    overflow:visible;z-index:30;
+  }
+  #pengaturan.lipat{width:auto}
+  #pengaturan #tombolPengaturan{padding:8px 11px;min-height:40px;font-size:13px;border-radius:999px}
+  #pengaturan.terbuka{
+    left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;max-height:72dvh;overflow:auto;
+    border-radius:14px 14px 0 0;z-index:30;
+  }
+  #pengaturan.terbuka #tombolPengaturan{
+    position:sticky;top:0;z-index:1;border-radius:14px 14px 0 0;background:var(--kaca);
+    border-bottom:1px solid var(--garis-lembut);padding:10px 14px;
+  }
+  #pengaturan:not(.terbuka) #pengaturanIsi{display:none}
+  .acc-body{padding:2px 12px 12px}
+  nav{
+    width:calc(100vw - 16px);padding:8px;gap:6px;flex-direction:column;flex-wrap:nowrap;
+  }
+  nav .baris{width:100%;flex-wrap:nowrap}
+  .baris-pilih select{flex:1 1 auto;min-width:0;max-width:none}
+  .baris-aksi button{flex:1 1 0;font-size:12px;padding:6px 8px}
+  #caption{font-size:11.5px}
+  button,select{font-size:12px;min-height:36px}
+  #bantuan{left:8px;right:8px;top:72px;width:auto;max-height:45dvh;font-size:12px;z-index:40}
+}
+</style>
+
+<div id="tags"></div>
+
+<header>
+  <h1>Bundaran ITS - Mulyosari</h1>
+  <small>Visualisasi 3D interaktif · Surabaya</small>
+</header>
+
+<aside id="pengaturan" aria-label="Pengaturan tampilan">
+  <button id="tombolPengaturan" type="button" aria-expanded="true" aria-controls="pengaturanIsi">
+    <span>Pengaturan</span><span class="chev" aria-hidden="true">›</span>
+  </button>
+  <div id="pengaturanIsi">
+    <section class="acc" id="cahaya">
+      <button class="acc-header" type="button" aria-expanded="true" aria-controls="panelWaktu">
+        <span class="acc-judul">Waktu &amp; Cahaya</span><span class="chev" aria-hidden="true">›</span>
+      </button>
+      <div id="panelWaktu" class="acc-body">
+        <div id="tod" role="group" aria-label="Waktu">
+          <button data-m="0" aria-pressed="true" title="Siang (1)">Siang</button>
+          <button data-m="1" aria-pressed="false" title="Sore (2)">Sore</button>
+          <button data-m="2" aria-pressed="false" title="Malam (3)">Malam</button>
+        </div>
+        <p class="petunjuk-kbd"><kbd>1</kbd> Siang <kbd>2</kbd> Sore <kbd>3</kbd> Malam</p>
+        <div class="slider-baris">
+          <label class="slider-kepala" for="jam"><span>Waktu</span><output id="jamOut">12:00</output></label>
+          <input id="jam" type="range" min="0" max="24" step="0.25" value="12" aria-label="Jam pencahayaan">
+        </div>
+        <button id="timelapse" type="button" aria-pressed="false" title="24 jam dalam 24 detik">Mulai timelapse</button>
+        <p class="catatan">Lampu taman, lampu jalan, dan sorot lambang menyala pukul 17.30–05.00.</p>
+      </div>
+    </section>
+
+    <section class="acc" id="accTampilan">
+      <button class="acc-header" type="button" aria-expanded="false" aria-controls="panelTampilan">
+        <span class="acc-judul">Tampilan</span><span class="chev" aria-hidden="true">›</span>
+      </button>
+      <div id="panelTampilan" class="acc-body" hidden>
+        <div class="ui-baris">
+          <span class="ui-label">Proyeksi <kbd>O</kbd></span>
+          <button id="proj" type="button" aria-pressed="false" title="Ganti proyeksi perspektif/ortografis (O)">
+            <span class="seg-persp">Perspektif</span><span class="seg-ortho">Ortografis</span>
+          </button>
+        </div>
+        <div class="ui-tombol">
+          <button id="labels" type="button" aria-pressed="false">Label objek <kbd>L</kbd></button>
+          <button id="breeze" type="button" aria-pressed="true">Angin dan air</button>
+        </div>
+        <button id="photo" type="button">Simpan foto</button>
+        <p class="hint-bantuan"><kbd>H</kbd> Bantuan keyboard lengkap</p>
+      </div>
+    </section>
+
+    <section class="acc" id="accPerforma">
+      <button id="statistik" class="acc-header" type="button" aria-pressed="false" aria-expanded="false" aria-controls="statPanel" title="Statistik performa (F)">
+        <span class="acc-judul">Performa <kbd>F</kbd></span><span class="chev" aria-hidden="true">›</span>
+      </button>
+      <div id="statPanel" class="acc-body" hidden>
+        <strong>Statistik</strong>
+        <div class="stat-baris"><span>FPS</span><b id="statFps">–</b></div>
+        <div class="stat-baris"><span>ms/frame</span><b id="statMs">–</b></div>
+        <div class="stat-baris"><span>Draw call</span><b id="statCalls">–</b></div>
+        <div class="stat-baris"><span>Segitiga</span><b id="statTris">–</b></div>
+        <div class="stat-baris"><span>Geometri</span><b id="statGeo">–</b></div>
+        <div class="stat-baris"><span>Tekstur</span><b id="statTex">–</b></div>
+      </div>
+    </section>
+  </div>
 </aside>
-<nav aria-label="Kontrol kamera"><div class="row"><select id="poi" aria-label="Objek penting"><option value="">Objek penting…</option></select><button id="prev" aria-label="Sudut sebelumnya">‹</button><select id="view" aria-label="Sudut kamera"><option>Perspektif kawasan</option><option>Dari jalan</option><option>Kisi wijayakusuma</option><option>Tulisan kampus</option><option>Tampak atas</option><option>Huruf ITS di taman</option><option>Bedeng papan nama</option><option>Lambang ITS</option><option>Dari jembatan Mulyosari</option><option>Kanal dan jalan masuk</option><option>Tepi jalan Mulyosari</option><option>Panorama dari taman</option><option>Kawasan dari selatan</option><option>Arah Pakuwon</option><option>Arah ITS</option></select><button id="next" aria-label="Sudut berikutnya">›</button><button id="play" aria-pressed="false">Mulai tur</button><button id="tour" aria-pressed="false">Orbit</button><button id="labels" aria-pressed="false">Label objek</button><button id="breeze" aria-pressed="true">Angin dan air</button><button id="photo">Simpan foto</button><button id="reset">Reset kamera</button><button id="proj" aria-pressed="false" title="Ganti proyeksi perspektif/ortografis (O)">Ortografis</button><button id="statistik" aria-pressed="false" title="Statistik performa (F)">Statistik</button></div><p id="caption" aria-live="polite"></p></nav><script src="vendor/three.min.js"></script><script src="gltf_loader.js"></script><script src="model_data.js"></script><script src="letters.js"></script><script src="lambang.js"></script><script src="permukaan.js"></script><script src="osm_data.js"></script><script src="kawasan_osm.js"></script><script src="pinggiran.js"></script><script src="suasana.js"></script><script src="scene.js"></script><script src="kamera.js"></script><script src="cahaya_ui.js"></script><script src="kontrol_ekstra.js"></script><script src="statistik.js"></script></html>
+
+<aside id="bantuan" hidden aria-label="Bantuan tombol keyboard">
+  <div class="bantuan-kepala"><strong>Tombol keyboard</strong><button id="tutupBantuan" type="button">Tutup</button></div>
+  <ul>
+    <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: geser kamera (maju/mundur/kiri/kanan); di panorama memutar pandangan.</li>
+    <li><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd>: putar/orbit kamera (yaw dan pitch).</li>
+    <li><kbd>Q</kbd> / <kbd>E</kbd>: turun/naikkan ketinggian kamera (tidak aktif di panorama).</li>
+    <li><kbd>+</kbd> / <kbd>-</kbd> (atau <kbd>=</kbd> dan <kbd>-</kbd>): zoom (tidak aktif di panorama).</li>
+    <li><kbd>Shift</kbd>: gerak 2× lebih cepat.</li>
+    <li><kbd>Spasi</kbd>: mulai/jeda tur.</li>
+    <li><kbd>O</kbd>: proyeksi perspektif/ortografis.</li>
+    <li><kbd>L</kbd>: label objek.</li>
+    <li><kbd>R</kbd>: reset kamera.</li>
+    <li><kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd>: Siang / Sore / Malam.</li>
+    <li><kbd>H</kbd>: buka/tutup panel bantuan ini.</li>
+    <li><kbd>F</kbd>: buka/tutup statistik performa.</li>
+  </ul>
+</aside>
+
+<nav aria-label="Kontrol kamera">
+  <div class="baris baris-pilih">
+    <select id="poi" aria-label="Objek penting">
+      <option value="">Objek penting…</option>
+    </select>
+    <button id="prev" type="button" aria-label="Sudut sebelumnya">‹</button>
+    <select id="view" aria-label="Sudut kamera">
+      <optgroup label="Sudut kamera">
+        <option>Perspektif kawasan</option>
+        <option>Dari jalan</option>
+        <option>Kisi wijayakusuma</option>
+        <option>Tulisan kampus</option>
+        <option>Tampak atas</option>
+        <option>Huruf ITS di taman</option>
+        <option>Bedeng papan nama</option>
+        <option>Lambang ITS</option>
+        <option>Dari jembatan Mulyosari</option>
+        <option>Kanal dan jalan masuk</option>
+        <option>Tepi jalan Mulyosari</option>
+        <option>Panorama dari taman</option>
+        <option>Kawasan dari selatan</option>
+        <option>Arah Pakuwon</option>
+        <option>Arah ITS</option>
+      </optgroup>
+      <optgroup label="Objek penting" id="viewPoiGroup"></optgroup>
+    </select>
+    <button id="next" type="button" aria-label="Sudut berikutnya">›</button>
+  </div>
+  <div class="baris baris-aksi">
+    <button id="play" type="button" aria-pressed="false">Mulai tur</button>
+    <button id="tour" type="button" aria-pressed="false">Orbit</button>
+    <button id="reset" type="button" title="Reset kamera (R)">Reset <kbd aria-hidden="true">R</kbd></button>
+  </div>
+  <p id="caption" aria-live="polite"></p>
+</nav>
+
+<script src="vendor/three.min.js"></script>
+<script src="gltf_loader.js"></script>
+<script src="model_data.js"></script>
+<script src="letters.js"></script>
+<script src="lambang.js"></script>
+<script src="permukaan.js"></script>
+<script src="osm_data.js"></script>
+<script src="kawasan_osm.js"></script>
+<script src="pinggiran.js"></script>
+<script src="suasana.js"></script>
+<script src="scene.js"></script>
+<script src="kamera.js"></script>
+<script src="cahaya_ui.js"></script>
+<script src="kontrol_ekstra.js"></script>
+<script src="statistik.js"></script>
+<script src="ui_pengaturan.js"></script>
+</html>

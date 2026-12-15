@@ -9,6 +9,7 @@ function toggleStatistik(force){
   state(statBtn,statOn);
   statPanel.hidden=!statOn;
   if(on){statFrames=0;statWindow=performance.now()}
+  if(typeof onStatistikToggle==='function')onStatistikToggle(statOn);
 }
 statBtn.onclick=()=>toggleStatistik();
 frameHooks.push(()=>{

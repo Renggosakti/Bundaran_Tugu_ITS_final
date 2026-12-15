@@ -1,6 +1,6 @@
 // Panel waktu: slider jam 0-24 dan timelapse mengatur posisi matahari, langit,
 // eksposur, dan lampu (menyala 17.30-05.00). Tombol Siang/Sore/Malam jadi preset jam.
-const panelCahaya=$('cahaya'),uiJam=$('jam'),uiJamOut=$('jamOut'),uiTimelapse=$('timelapse');
+const uiJam=$('jam'),uiJamOut=$('jamOut'),uiTimelapse=$('timelapse');
 function cahayaFormatJam(jam){
   if(jam>=24)return '24:00';
   const h=Math.floor(jam),m=Math.round((jam-h)*60);
@@ -31,5 +31,4 @@ frameHooks.push(dt=>{
   timelapseAcc=0;
   applyLight();
 });
-panelCahaya.open=innerWidth>680;
 syncLightUI();
