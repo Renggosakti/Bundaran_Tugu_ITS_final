@@ -1018,19 +1018,8 @@ function buatKawasanOSM(T,D){
   // ---------- pos jaga + gapura RT/RW di jalan kecil (Jl. Tegal Mulyorejo) ----------
   {
     const P={x:24.5,z:14.5},fz=1;                              // pos: sudut mulut jalan kecil, menghadap jalan (+z)
-    const wallC=bk(0xe9dcb4),colC=bk(0xe0a030),band=bk(0xbd7a2c),dark=bk(0x4a3426),louv=bk(0x5f6e66),kerbY=bk(0xf0c02a),kerbK=bk(0x1c1c1c);
-    const y0=hAt(P.x,P.z),W=4.4,D=3.6,H=2.7;
-    box(band,P.x,y0+.2,P.z,W+.1,.4,D+.1,0);                    // kaki bawah
-    box(wallC,P.x,y0+.4+(H-.4)/2,P.z,W,H-.4,D,0);
-    for(const sx of [-1,1])for(const sz of [-1,1])box(colC,P.x+sx*(W/2-.12),y0+H/2,P.z+sz*(D/2-.12),.28,H,.28,0);   // kolom kuning-jingga
-    box(colC,P.x,y0+H-.05,P.z+D/2,W,.22,.1,0);
-    box(dark,P.x-.5,y0+1.3,P.z+D/2+.03,1.3,1.8,.08,0);          // pintu kaca ganda
-    box(louv,P.x+1.3,y0+1.55,P.z+D/2+.03,1.0,1.1,.08,0);        // jendela krepyak
-    box(louv,P.x-1.8,y0+1.55,P.z+D/2+.03,.8,1.1,.08,0);
-    box(louv,P.x+W/2+.03,y0+1.5,P.z,.08,1.2,1.6,0);
-    const roofGeo=new T.ConeGeometry(1,1,4,1,false);roofGeo.rotateY(Math.PI/4);
-    const roof=new T.Mesh(roofGeo,new T.MeshStandardMaterial({color:0x9c3b27,roughness:.8}));
-    roof.scale.set((W/2+.55)*1.4142,1.35,(D/2+.55)*1.4142);roof.position.set(P.x,y0+H+.675,P.z);roof.castShadow=true;extras.add(roof);
+    const y0=hAt(P.x,P.z);
+    if(window.ASET&&ASET.pos){const pg=ASET.pos();pg.position.set(P.x,y0-.18,P.z+.4);extras.add(pg)}   // pos satpam detail (src/dunia/pos_jaga.js)
     // gapura RT/RW melintang jalan kecil
     let gx=null;for(let x=50;x<95&&gx===null;x+=1){let zs=[];for(let z=14;z<40;z+=.5)if(occAt(x,z)&ROAD)zs.push(z);if(zs.length>=6)gx={x,z0:Math.min(...zs),z1:Math.max(...zs)}}
     if(gx){
@@ -1340,11 +1329,13 @@ function buatKawasanOSM(T,D){
     };
     const spotM=(sp,s=1)=>new T.Matrix4().compose(new T.Vector3(sp.x,sp.y,sp.z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),sp.rot||0),new T.Vector3(s,s,s));
     const whole=(name,spots,o)=>{ if(!spots.length)return;
-      ld.parse(buf(name),'',g=>{
+      const proc=window.ASET&&window.ASET[name];                       // model buatan sendiri (kode) dipakai lebih dulu
+      const load=proc?((_,__,cb)=>cb({scene:proc()})):((a,b,cb,er)=>ld.parse(a,b,cb,er));
+      load(proc?0:buf(name),'',g=>{
         curModel=name;const sc=g.scene;sc.updateMatrixWorld(true);
         const bb=new T.Box3().setFromObject(sc),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3());
-        const spin=o.len&&sz.x>sz.z?Math.PI/2:0,k=o.len?o.len/Math.max(sz.x,sz.z):o.h/sz.y;
-        const norm=new T.Matrix4().makeScale(k,k,k).multiply(new T.Matrix4().makeRotationY(spin)).multiply(new T.Matrix4().makeTranslation(-c.x,-bb.min.y,-c.z));
+        const spin=o.len&&sz.x>sz.z?Math.PI/2:0,k=o.native?1:o.len?o.len/Math.max(sz.x,sz.z):o.h/sz.y;
+        const norm=new T.Matrix4().makeScale(k,k,k).multiply(new T.Matrix4().makeRotationY(spin)).multiply(new T.Matrix4().makeTranslation(proc?0:-c.x,-bb.min.y,proc?0:-c.z));
         const mats=spots.map(sp=>spotM(sp,sp.s||1));
         sc.traverse(m=>{if(!m.isMesh)return;
           if(o.recolor&&m.material&&m.material.name==='BusYellow'){m.material=m.material.clone();m.material.color.set(0xc43a2f)}
@@ -1369,7 +1360,7 @@ function buatKawasanOSM(T,D){
     whole('pco',kitSpots.pco,{h:7.2,shadow:true});
     whole('hedge',hedgeSpots,{len:2});
     whole('fbush',fbSpots,{h:1.15});
-    whole('sains',galleryS,{h:13.6,shadow:true});
+    whole('sains',galleryS,{native:true,shadow:true});
     if(plantSpots.length)ld.parse(buf('tanaman'),'',g=>{
       const sc=g.scene;sc.updateMatrixWorld(true);const by={};sc.traverse(o=>{if(o.name&&!by[o.name])by[o.name]=o});
       for(const kind of new Set(plantSpots.map(p=>p.k))){
@@ -1430,6 +1421,7 @@ function buatKawasanOSM(T,D){
     root.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];
       for(const m of ms){if(!m||!m.isMeshStandardMaterial)continue;
         if(m.map===facadeTex){m.emissiveMap=facadeEmi;m.emissive.set(0xffffff);m.emissiveIntensity=on?.85:0;m.needsUpdate=true}
+        else if(m.userData&&m.userData.win){m.emissive.set(0xffffff);m.emissiveIntensity=on?.9:0;m.needsUpdate=true}
         else if(!m.map&&!m.vertexColors&&m.color.getHex()===0x30505c){m.emissive.set(0xffc875);m.emissiveIntensity=on?1.15:0}}});
   };
   return root;
