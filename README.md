@@ -11,12 +11,13 @@ Visualisasi 3D interaktif kawasan Bundaran Tugu ITS (Gerbang Mulyosari), Surabay
 | Muhammad Hilman Azhar | 5025241264 |
 | A. Wildan Kevin Assyauqi | 5025241265 |
 
-- Video demo: _(isi tautan)_
-- Presentasi: _(isi tautan)_
+- Video demo: 
+- Presentasi: 
+- Kontribusi: dibagi rata, masing-masing anggota 25% (lihat [Kontribusi Anggota](#kontribusi-anggota)).
 
 ## Cara Menjalankan
 
-1. Buka `index.html` langsung di Chrome, Edge, atau Firefox terbaru (klik dua kali; berjalan lewat `file://`).
+1. Buka `index.html` (atau `Bundaran_ITS_offline.html`) langsung di Chrome, Edge, atau Firefox terbaru (klik dua kali; berjalan lewat `file://`).
 2. Tidak perlu server, instalasi, atau koneksi internet. Pastikan WebGL aktif di browser.
 3. Versi satu berkas tersedia di `Bundaran_ITS_offline.html` (semua `<script src>` sudah di-inline).
 4. Setelah mengubah berkas JS, bangun ulang versi offline dengan:
@@ -82,115 +83,176 @@ Panel dapat dilipat menjadi tombol **Pengaturan**. Di layar ≤680 px panel menj
 
 ### Pemodelan dan fidelity
 
-- **Tugu dan papan nama** (`scene.js`): `shaft()` membentuk tiang berfacet dari 10 tingkat heksagonal; `foldedScreen()` membuat 12 layar tembaga terlipat berlubang dengan triangulasi `tracedPiercings` (`THREE.ShapeUtils.triangulateShape`); `roundaboutSign()` membuat rambu bundaran; `signBeam()`, `stonePier()`, `lettering()` membuat balok papan nama, pilar batu, dan huruf timbul; `crestBody`/`crestPlane` memasang lambang ITS.
-- **Taman dan paving** (`scene.js`): `sector()`, `slopedBed()`, `riser()`, `pavingBand()`, `curvedBand()`, `gardenShoot()` + `InstancedMesh` semak, dan tajuk pohon latar (`crownGeo`, `canopy`).
-- **Lingkungan OSM** (`kawasan_osm.js`): `buatKawasanOSM()` membangun bangunan, jalan, kanal, gapura, jembatan, tiang, kabel, dan kendaraan dari data OSM; model GLB dipasang berinstansi lewat `loadModels()`/`whole()`/`place()`.
-- **Taman tepi** (`pinggiran.js`): `tamanPinggir()` membentuk bedeng tanam, pohon, dan semak tepi secara prosedural.
+- **Tugu dan papan nama** (`src/dunia/scene.js`): `shaft()` membentuk tiang berfacet dari 10 tingkat heksagonal; `foldedScreen()` membuat 12 layar tembaga terlipat berlubang dengan triangulasi `tracedPiercings` (`THREE.ShapeUtils.triangulateShape`); `roundaboutSign()` membuat rambu bundaran; `signBeam()`, `stonePier()`, `lettering()` membuat balok papan nama, pilar batu, dan huruf timbul; `crestBody`/`crestPlane` memasang lambang ITS.
+- **Taman dan paving** (`src/dunia/scene.js`): `sector()`, `slopedBed()`, `riser()`, `pavingBand()`, `curvedBand()`, `gardenShoot()` + `InstancedMesh` semak, dan tajuk pohon latar (`crownGeo`, `canopy`).
+- **Lingkungan OSM** (`src/dunia/kawasan_osm.js`): `buatKawasanOSM()` membangun bangunan, jalan, kanal, gapura, jembatan, tiang, kabel, dan kendaraan dari data OSM; model GLB dipasang berinstansi lewat `loadModels()`/`whole()`/`place()`.
+- **Taman tepi** (`src/dunia/pinggiran.js`): `tamanPinggir()` membentuk bedeng tanam, pohon, dan semak tepi secara prosedural.
 - **Catatan fidelity**: tinggi bangunan hanya yang tercantum di tag OSM; selebihnya estimasi dari luas/posisi, bukan hasil survei.
 
 ### Transformasi, kamera, dan interaksi
 
-- **Kamera orbit** (`kamera.js`): `draw()` menghitung posisi bola `fokus + radius·(sin yaw·cos pitch, sin pitch, cos yaw·cos pitch)`; `setView()` memakai transisi smoothstep `t²(3−2t)`; `presets` menyimpan 15 sudut; `POI` + `updatePOI()` menangani 16 label objek; `pointer`/`wheel` menangani orbit, pinch, dan zoom.
-- **Kamera ortografik** (`kontrol_ekstra.js`): `orthoCam`, `activeCam()`, `updateOrthoFrustum()`, `setOrtho()`; kubah langit disembunyikan saat ortografik agar latar tetap warna `scene.background`. Di mode Panorama kamera kembali perspektif di titik tetap.
-- **Kontrol keyboard** (`kontrol_ekstra.js`): `aksiGerak()`, `keysDown`, dan `frameHooks` untuk pan/orbit/naik-turun; `manual()` menghentikan tur/orbit/transisi.
+- **Kamera orbit** (`src/ui/kamera.js`): `draw()` menghitung posisi bola `fokus + radius·(sin yaw·cos pitch, sin pitch, cos yaw·cos pitch)`; `setView()` memakai transisi smoothstep `t²(3−2t)`; `presets` menyimpan 15 sudut; `POI` + `updatePOI()` menangani 16 label objek; `pointer`/`wheel` menangani orbit, pinch, dan zoom.
+- **Kamera ortografik** (`src/ui/kontrol_ekstra.js`): `orthoCam`, `activeCam()`, `updateOrthoFrustum()`, `setOrtho()`; kubah langit disembunyikan saat ortografik agar latar tetap warna `scene.background`. Di mode Panorama kamera kembali perspektif di titik tetap.
+- **Kontrol keyboard** (`src/ui/kontrol_ekstra.js`): `aksiGerak()`, `keysDown`, dan `frameHooks` untuk pan/orbit/naik-turun; `manual()` menghentikan tur/orbit/transisi.
 - **Transformasi hierarkis**: `roundaboutSign()` memakai `T.Group` yang diputar dengan pelat dan panah sebagai anak berkoordinat lokal; kendaraan di `root.userData.tick` memakai `Matrix4.compose(posisi, rotasi, skala)` lalu dikalikan `base` per bagian kendaraan.
 
 ### Cahaya dan shading
 
-- **Jenis cahaya** (`scene.js`): `DirectionalLight` matahari dengan bayangan PCFSoft (`mapSize` 2048, `shadow.camera` ±42, `normalBias` 0,025), `HemisphereLight` langit, tiga `PointLight` lampu taman, dan `SpotLight` untuk Lambang ITS.
+- **Jenis cahaya** (`src/dunia/scene.js`): `DirectionalLight` matahari dengan bayangan PCFSoft (`mapSize` 2048, `shadow.camera` ±42, `normalBias` 0,025), `HemisphereLight` langit, tiga `PointLight` lampu taman, dan `SpotLight` untuk Lambang ITS.
 - **Waktu 0–24 jam** (`cahayaPadaJam()` di `scene.js`): interpolasi linear antar keyframe (jam 0, 4.5, 5, 6, 12, 18, 19, 24) untuk posisi/warna/intensitas matahari, langit, eksposur, latar, kabut, dan environment; `daylight()` menyediakan pemetaan mode Siang/Sore/Malam.
 - **Lampu otomatis**: lampu taman, lampu jalan, dan SpotLight menyala pukul 17.30–05.00; kubah langit dan environment mengikuti `area.setSky()`.
 - **Material dan tone mapping**: `MeshStandardMaterial` (PBR), `ACESFilmicToneMapping`, `FogExp2`, environment map PMREM dari `skyProbe()`.
 
 ### Tekstur dan material
 
-- **Peta warna + normal tertanam** (`permukaan.js`): `surfaceMaps` berisi 10 material (aspal `#606160`, paving `#ac7974`, `#dac6a1`, `#90999b`, `#a4928f`, rumput `#71834d`, kerikil `#77736b`, sandstone `#dbc8a7`, `shaft`, `metal`) sebagai pasangan JPEG base64 warna + normal.
-- **Pemetaan** (`scene.js`): `surface(key)` memuat dan meng-cache tekstur dengan `RepeatWrapping` serta anisotropi 8; `tile(color, type)` mempertahankan urutan RNG lama; `detailUV(g)` menghitung UV dari koordinat agar sambungan tekstur menyambung.
-- **Prosedural** (`suasana.js`): `roofMap` (genteng 128×128 `DataTexture`), `ripples` (normal map air 128×128 yang offset-nya dianimasikan), dan `update(dt)` untuk waktu langit/angin/air.
-- **Daun dan material khusus** (`kawasan_osm.js`): `leafify()` menempelkan tekstur daun kanvas ke material pohon lewat `onBeforeCompile`; tekstur fasad, jendela, lambang, dan papan nama dibuat dengan `CanvasTexture`/`DataTexture`; vertex color untuk tajuk dan semak.
-- **Sumber foto tekstur**: _(isi: nama pengambil foto, kamera, lokasi/tanggal, dan cara pengolahan menjadi peta warna + normal)_.
-- **Tekstur yang bukan dari foto kelompok**: _(isi bila ada; misalnya tekstur prosedural yang disebut di atas)_.
+- **Peta warna + normal tertanam** (`src/data/permukaan.js`): `surfaceMaps` berisi 10 material (aspal `#606160`, paving `#ac7974`, `#dac6a1`, `#90999b`, `#a4928f`, rumput `#71834d`, kerikil `#77736b`, sandstone `#dbc8a7`, `shaft`, `metal`) sebagai pasangan JPEG base64 warna + normal.
+- **Pemetaan** (`src/dunia/scene.js`): `surface(key)` memuat dan meng-cache tekstur dengan `RepeatWrapping` serta anisotropi 8; `tile(color, type)` mempertahankan urutan RNG lama; `detailUV(g)` menghitung UV dari koordinat agar sambungan tekstur menyambung.
+- **Prosedural** (`src/dunia/suasana.js`): `roofMap` (genteng 128×128 `DataTexture`), `ripples` (normal map air 128×128 yang offset-nya dianimasikan), dan `update(dt)` untuk waktu langit/angin/air.
+- **Daun dan material khusus** (`src/dunia/kawasan_osm.js`): `leafify()` menempelkan tekstur daun kanvas ke material pohon lewat `onBeforeCompile`; tekstur fasad, jendela, lambang, dan papan nama dibuat dengan `CanvasTexture`/`DataTexture`; vertex color untuk tajuk dan semak.
+- **Sumber foto tekstur**: 
+- **Tekstur yang bukan dari foto kelompok**: tekstur prosedural yang disebut di atas.
 
 ### Fitur tambahan
 
-- **Shader langit GLSL** (`suasana.js`): kubah `dome` dengan noise 3 oktaf untuk awan, cakram matahari `pow(dot(d, sunDir), 12)`, dan `gl_Position = p.xyww`.
-- **Environment map PMREM** (`suasana.js`): `skyProbe()` membuat `DataTexture` equirectangular lalu diproses `PMREMGenerator` ke `scene.environment`.
-- **Angin** (`suasana.js`): `onBeforeCompile` menyisipkan uniform `breeze` ke vertex shader tajuk agar daun bergoyang.
-- **Air beranimasi** (`suasana.js`): normal map riak prosedural digeser offset-nya.
-- **Kendaraan bergerak** (`kawasan_osm.js`): `root.userData.tick` memajukan kendaraan di jalur tertutup dan memperbarui `InstancedMesh` tiap frame.
-- **Label objek** (`kamera.js`): 16 label `.tag` diproyeksikan ke layar dan mengikuti objek.
-- **Tur otomatis, orbit otomatis, preset kamera, panorama, ortografik, timelapse, slider waktu, statistik performa, simpan foto** (`kamera.js`, `cahaya_ui.js`, `kontrol_ekstra.js`, `statistik.js`, `ui_pengaturan.js`).
+- **Shader langit GLSL** (`src/dunia/suasana.js`): kubah `dome` dengan noise 3 oktaf untuk awan, cakram matahari `pow(dot(d, sunDir), 12)`, dan `gl_Position = p.xyww`.
+- **Environment map PMREM** (`src/dunia/suasana.js`): `skyProbe()` membuat `DataTexture` equirectangular lalu diproses `PMREMGenerator` ke `scene.environment`.
+- **Angin** (`src/dunia/suasana.js`): `onBeforeCompile` menyisipkan uniform `breeze` ke vertex shader tajuk agar daun bergoyang.
+- **Air beranimasi** (`src/dunia/suasana.js`): normal map riak prosedural digeser offset-nya.
+- **Kendaraan bergerak** (`src/dunia/kawasan_osm.js`): `root.userData.tick` memajukan kendaraan di jalur tertutup dan memperbarui `InstancedMesh` tiap frame.
+- **Label objek** (`src/ui/kamera.js`): 16 label `.tag` diproyeksikan ke layar dan mengikuti objek.
+- **Tur otomatis, orbit otomatis, preset kamera, panorama, ortografik, timelapse, slider waktu, statistik performa, simpan foto** (`src/ui/*.js`).
 - **Tata letak UI**: panel kamera di kiri, panel Pengaturan accordion di kanan (bottom sheet di mobile), indikator status `aria-pressed`/`aria-expanded`, dan tombol dapat dijangkau keyboard.
 
-## Peta Kode
+## Struktur Folder
 
-Urutan muat di `index.html`:
+```
+Bundaran_Tugu_ITS/
+├── index.html                  Halaman utama (memuat semua skrip berurutan)
+├── Bundaran_ITS_offline.html   Versi satu berkas (hasil tools/bundle_offline.py)
+├── vendor/                     Pustaka pihak ketiga: three.min.js, gltf_loader.js, lisensi
+├── src/
+│   ├── data/                   Data mentah: model GLB base64, OSM, tekstur, huruf, lambang
+│   ├── dunia/                  Pembangun dunia 3D: scene, kawasan OSM, taman tepi, langit/angin/air
+│   └── ui/                     Kamera, panel pengaturan, cahaya/waktu, keyboard, statistik
+├── aset/
+│   ├── Lambang_ITS.png         Lambang resmi ITS
+│   └── model_berlisensi/       Salinan model 3D pihak ketiga yang dipakai proyek, dipisah per status lisensi
+│       ├── cc-by-4.0/          Wajib mencantumkan kredit pembuat
+│       ├── cc0/                Domain publik (kredit tetap dicantumkan sebagai etika)
+│       └── perlu-verifikasi/   Sumber/lisensi belum terkonfirmasi sepenuhnya
+└── tools/bundle_offline.py     Skrip build versi offline
+```
+
+Urutan muat skrip di `index.html` sama dengan urutan tabel di bawah.
+
+## Peta Kode
 
 | Berkas | Isi |
 |---|---|
 | `vendor/three.min.js` | three.js r160 build klasik (MIT). |
-| `gltf_loader.js` | GLTFLoader dari three.js (MIT), dipakai `kawasan_osm.js`. |
-| `model_data.js` | Data 16 model GLB base64 dalam `window.MODEL_B64` (tidak diedit). |
-| `letters.js` | Data outline glyph huruf papan nama (DejaVu). |
-| `lambang.js` | Data `crestRings` dan gambar lambang ITS. |
-| `permukaan.js` | Data peta warna + normal base64 dalam `surfaceMaps` (tidak diedit). |
-| `osm_data.js` | Data OpenStreetMap mentah (ODbL). |
-| `kawasan_osm.js` | `buatKawasanOSM()`, `leafify()`, bangunan/jalan/kanal/kendaraan/instancing GLB, `root.userData.tick`. |
-| `pinggiran.js` | `tamanPinggir()`: taman dan vegetasi tepi prosedural. |
-| `suasana.js` | `hidupkanKawasan()`: atap, shader langit, `skyProbe`, angin `onBeforeCompile`, riak air, `update()`. |
-| `scene.js` | Renderer/scene, material & tekstur, geometri tugu/papan nama/lambang/taman, pohon, cahaya, `cahayaPadaJam()`, `presets`. |
-| `kamera.js` | Kamera orbit, `setView()`, `applyLight()`, `POI`, label, pointer/pinch/wheel, `draw()`, `frameHooks`, simpan foto. |
-| `cahaya_ui.js` | Slider waktu, binding tombol waktu, timelapse, sinkronisasi `onLightMode()`. |
-| `kontrol_ekstra.js` | Kamera ortografik dan kontrol keyboard gerak kamera. |
-| `statistik.js` | Kartu statistik performa (FPS, ms, draw call, segitiga, geometri, tekstur). |
-| `ui_pengaturan.js` | Accordion panel Pengaturan, tombol lipat, bottom sheet mobile, sinkronisasi Performa. |
+| `vendor/gltf_loader.js` | GLTFLoader dari three.js (MIT), dipakai `kawasan_osm.js`. |
+| `src/data/model_data.js` | Data 16 model GLB base64 dalam `window.MODEL_B64` (tidak diedit). |
+| `src/data/letters.js` | Data outline glyph huruf papan nama (DejaVu). |
+| `src/data/lambang.js` | Data `crestRings` dan gambar lambang ITS. |
+| `src/data/permukaan.js` | Data peta warna + normal base64 dalam `surfaceMaps` (tidak diedit). |
+| `src/data/osm_data.js` | Data OpenStreetMap mentah (ODbL). |
+| `src/data/kawasan_data.js` | Data kawasan tambahan; saat ini tidak dimuat oleh `index.html`. |
+| `src/dunia/kawasan_osm.js` | `buatKawasanOSM()`, `leafify()`, bangunan/jalan/kanal/jembatan/gapura/kendaraan, instancing GLB, `root.userData.tick`. |
+| `src/dunia/pinggiran.js` | `tamanPinggir()`: taman dan vegetasi tepi prosedural. |
+| `src/dunia/suasana.js` | `hidupkanKawasan()`: atap, shader langit, `skyProbe`, angin `onBeforeCompile`, riak air, `update()`. |
+| `src/dunia/scene.js` | Renderer/scene, material & tekstur, geometri tugu/papan nama/lambang/taman, pohon, cahaya, `cahayaPadaJam()`, `presets`. |
+| `src/ui/kamera.js` | Kamera orbit, `setView()`, `applyLight()`, `POI`, label, pointer/pinch/wheel, `draw()`, `frameHooks`, simpan foto. |
+| `src/ui/cahaya_ui.js` | Slider waktu, binding tombol waktu, timelapse, sinkronisasi `onLightMode()`. |
+| `src/ui/kontrol_ekstra.js` | Kamera ortografik dan kontrol keyboard gerak kamera. |
+| `src/ui/statistik.js` | Kartu statistik performa (FPS, ms, draw call, segitiga, geometri, tekstur). |
+| `src/ui/ui_pengaturan.js` | Accordion panel Pengaturan, tombol lipat, bottom sheet mobile, sinkronisasi Performa. |
 | `tools/bundle_offline.py` | Skrip build `Bundaran_ITS_offline.html`. |
-| `Bundaran_ITS_offline.html` | Versi satu berkas hasil `bundle_offline.py`. |
-| `aset/Lambang_ITS.png` | Berkas asli lambang ITS. |
-| `kawasan_data.js` | Data kawasan tambahan; saat ini tidak dimuat oleh `index.html`. |
 
-## Kredit dan Lisensi Aset
+## Aset: Buatan Sendiri vs Berlisensi
 
-### Model GLB (`window.MODEL_B64`)
+### A. Dibuat sendiri oleh kelompok (tanpa model 3D siap pakai)
 
-Semua model diinstansikan dan dinormalisasi skalanya di `kawasan_osm.js`; geometri aslinya tidak diubah.
+Semuanya dibangun dari kode three.js (`BufferGeometry`, `ExtrudeGeometry`, `ShapeUtils`, `InstancedMesh`, `CanvasTexture`, `onBeforeCompile`) dan tidak membutuhkan berkas model.
 
-| Kunci | Judul / model | Pembuat | Lisensi | Sumber | Catatan |
-|---|---|---|---|---|---|
-| `lampu` | Double Arm Street Light | vinish.dev | CC BY 4.0 | https://vinish.dev/free-3d-models/ | Diinstansikan sebagai lampu jalan. |
-| `palem` | Date Palm | vinish.dev | CC BY 4.0 | https://vinish.dev/free-3d-models/ | Diinstansikan di median. |
-| `sains` | Science Building | vinish.dev | CC BY 4.0 | https://vinish.dev/free-3d-models/ | Diinstansikan sebagai gedung sekitar. |
-| `oak` | Oak Tree | vinish.dev | CC BY 4.0 | https://vinish.dev/free-3d-models/ | Diinstansikan sebagai pohon latar. |
-| `maple` | Autumn Maple | vinish.dev | CC BY 4.0 | https://vinish.dev/free-3d-models/ | Diinstansikan sebagai pohon latar. |
-| `smaple` | Sugar Maple | vinish.dev | CC BY 4.0 | https://vinish.dev/free-3d-models/ | Diinstansikan sebagai pohon latar. |
-| `oakl` | Low Poly Oak Tree | vinish.dev | CC BY 4.0 | https://vinish.dev/free-3d-models/ | Diinstansikan; material daun ditambah tekstur kanvas (`leafify`). |
-| `hyd` | Hydrangea Bush | vinish.dev | CC BY 4.0 | https://vinish.dev/free-3d-models/ | Diinstansikan; warna bervariasi per instance. |
-| `tiang` | Tiang listrik (kemungkinan Concrete Utility Pole) | tevy.dev | CC0 1.0 | https://tevy.dev/models | Terbaca dari `asset.copyright` GLB: `CC0 1.0, https://tevy.dev`. |
-| `sedan` | Sedan | Innerscene Corp (innerscene.com) | CC0 1.0 / public domain | Metadata GLB `asset.copyright` menyebut innerscene.com; URL asli belum tercantum | Material `blue` diwarnai ulang per instance. |
-| `bus` | School Bus | Quaternius (Public Transport Pack) | CC0 1.0 | https://quaternius.com/packs/publictransport.html | Metadata GLB kosong; dicocokkan dari nama mesh `SchoolBus`/material `BusYellow`; material `BusYellow` diwarnai ulang menjadi merah. **Mohon verifikasi.** |
-| `fbush` | Bush with Flowers | Quaternius | CC0 1.0 | https://poly.pizza/m/U1ymDy8tbY | Metadata GLB kosong; dicocokkan dari mesh `Bush_Common_Flowers` dan material `Leaves_NormalTree`/`Flowers`. **Mohon verifikasi.** |
-| `tank` | _(isi)_ | _(isi)_ | _(isi)_ | _(isi)_ | Metadata GLB kosong. |
-| `pwa` | _(isi)_ | _(isi)_ | _(isi)_ | _(isi)_ | Metadata GLB kosong; mesh `PWA_*`, material `MAT_NPM_*`. |
-| `pry` | _(isi)_ | _(isi)_ | _(isi)_ | _(isi)_ | Metadata GLB kosong; mesh `PRY_*`, material `MAT_NPM_*`. |
-| `pco` | _(isi)_ | _(isi)_ | _(isi)_ | _(isi)_ | Metadata GLB kosong; mesh `PCO_*`, material `MAT_NPM_*`. |
+| Aset | Berkas | Cara pembuatan |
+|---|---|---|
+| Tugu berfacet dan pelat tembaga berlubang | `src/dunia/scene.js` | Geometri prosedural: `shaft()`, `foldedScreen()`, `tracedPiercings`. |
+| Kisi-kisi wijayakusuma | `src/dunia/scene.js` | Geometri kustom dan triangulasi (`foldedScreen()`, `tracedPiercings`). |
+| Rambu bundaran | `src/dunia/scene.js` | `ShapeGeometry` (`roundaboutSign()`). |
+| Papan nama, pilar batu, huruf timbul "ITS" | `src/dunia/scene.js`, `src/data/letters.js` | Huruf diekstrusi dari kontur font DejaVu. |
+| Lambang ITS 3D | `src/dunia/scene.js`, `src/data/lambang.js` | Kontur diambil dari gambar lambang, lalu diekstrusi. |
+| Taman bundaran, paving, bedeng, semak berdaun runcing | `src/dunia/scene.js` | `gardenShoot()` dan `InstancedMesh`; tajuk pohon latar dari `crownGeo`. |
+| Bangunan, jalan, kanal, jembatan, kabel, tiang | `src/dunia/kawasan_osm.js` | Dibangun dari data OSM: ekstrusi tapak, tekstur fasad kanvas. |
+| Gapura RT/RW, gapura tiga pilar melengkung, pos jaga | `src/dunia/kawasan_osm.js` | Kotak, silinder, dan geometri strip kustom dengan UV. |
+| Tembok dan semak tepi kanal | `src/dunia/kawasan_osm.js` | Penelusuran tepi air + kotak dan semak instansi. |
+| Rumah pengisi lahan kosong | `src/dunia/kawasan_osm.js` | Denah persegi acak berbasis arah jalan terdekat. |
+| Tekstur daun pohon low poly | `src/dunia/kawasan_osm.js` (`leafify`) | Tekstur kanvas triplanar lewat `onBeforeCompile`. |
+| Langit (shader), awan, matahari, angin, riak air | `src/dunia/suasana.js` | GLSL kustom, `DataTexture`, PMREM. |
+| Taman tepi jalan | `src/dunia/pinggiran.js` | Bedeng, pohon, dan semak prosedural. |
+| Kendaraan bergerak (jalur, giliran, roda) | `src/dunia/kawasan_osm.js` | Logika gerak buatan sendiri; bodi bus dan sedan memakai model berlisensi di bagian B. |
+| Model kendaraan `tank` (tank mainan seukuran bus) | `src/data/model_data.js` | Geometri yang dibuat sendiri oleh kelompok. |
+| Kamera orbit/ortografik, keyboard, UI, tur, label, statistik | `src/ui/*.js` | Kode buatan sendiri. |
 
-### Aset dan pustaka lain
+### B. Model 3D berlisensi (pihak ketiga)
+
+Salinan berkas ada di `aset/model_berlisensi/`, dipisah per status lisensi. Berkas itu telah dikompres dan diperkecil (glTF-Transform) agar muat di `model_data.js`; geometri bentuknya tidak diubah. Di dalam program, model diinstansikan dan diskalakan di `kawasan_osm.js`.
+
+**1) CC BY 4.0 — wajib mencantumkan kredit** (`aset/model_berlisensi/cc-by-4.0/`)
+
+| Kunci | Model | Pembuat | Sumber | Pemakaian |
+|---|---|---|---|---|
+| `lampu` | Double Arm Street Light | vinish.dev | https://vinish.dev/free-3d-models/ | Lampu jalan. |
+| `palem` | Date Palm | vinish.dev | https://vinish.dev/free-3d-models/ | Palem di median. |
+| `sains` | Science Building | vinish.dev | https://vinish.dev/free-3d-models/ | Gedung kampus di sisi jalan ke ITS. |
+| `oak` | Oak Tree | vinish.dev | https://vinish.dev/free-3d-models/ | Pohon latar. |
+| `maple` | Autumn Maple | vinish.dev | https://vinish.dev/free-3d-models/ | Pohon latar. |
+| `smaple` | Sugar Maple | vinish.dev | https://vinish.dev/free-3d-models/ | Pohon latar. |
+| `oakl` | Low Poly Oak Tree | vinish.dev | https://vinish.dev/free-3d-models/ | Pohon latar; daun diberi tekstur kanvas (`leafify`). |
+| `hyd` | Hydrangea Bush | vinish.dev | https://vinish.dev/free-3d-models/ | Semak berbunga; warna bervariasi per instance. |
+
+**2) CC0 / domain publik**
+
+| Kunci | Model | Pembuat | Sumber | Pemakaian |
+|---|---|---|---|---|
+| `tiang` | Utility Pole (tiang listrik beton) | tevy.dev | https://tevy.dev/models | Tiang listrik dan kabel. |
+| `sedan` | Sedan | Innerscene Corp | innerscene.com; CC0 1.0 tertulis di metadata GLB | Mobil bergerak dan parkir; warna `blue` diubah per instance. |
+| `bus` | School Bus | Quaternius | https://quaternius.com/packs/publictransport.html | Bus bergerak; `BusYellow` diwarnai merah. |
+| `fbush` | Bush with Flowers | Quaternius | https://poly.pizza/m/U1ymDy8tbY | Semak median dan tepi kanal. |
+
+Lisensi CC0 untuk model Quaternius perlu dicocokkan dengan paket aslinya.
+
+**3) Perlu diverifikasi** — pembuat dan lisensi belum terkonfirmasi.
+
+| Kunci | Model | Pembuat / sumber | Lisensi | Pemakaian |
+|---|---|---|---|---|
+| `pwa` | Nature Palm Kit, PWA | CGTrader | | Palem median. |
+| `pry` | Nature Palm Kit, PRY | CGTrader | | Palem median. |
+| `pco` | Nature Palm Kit, PCO | CGTrader | | Palem median. |
+
+Dari 16 model di `model_data.js`, 15 berasal dari pihak eksternal dan 1 (`tank`) dibuat sendiri.
+
+### C. Pustaka, data, dan gambar lain
 
 | Aset / pustaka | Keterangan | Lisensi / sumber |
 |---|---|---|
-| Data OpenStreetMap | `osm_data.js`; diolah menjadi geometri lingkungan di `kawasan_osm.js` | © OpenStreetMap contributors, ODbL — https://www.openstreetmap.org/copyright |
-| three.js r160 | `vendor/three.min.js` | MIT — `vendor/LICENSE` |
-| GLTFLoader | `gltf_loader.js` (berasal dari three.js) | MIT — lihat `vendor/LICENSE` |
-| Font DejaVu | Outline huruf papan nama di `letters.js` | Lisensi DejaVu — `vendor/DejaVu-LICENSE.txt` |
-| Lambang ITS | `aset/Lambang_ITS.png` dan data `lambang.js`/`crestImage` | Milik Institut Teknologi Sepuluh Nopember, dipakai untuk keperluan tugas kuliah. |
-| Foto referensi / lapangan | _(isi nama pengambil foto dan berkas fotonya bila ada)_ | _(isi)_ |
-| Geometri dan tekstur prosedural | `scene.js`, `suasana.js`, `pinggiran.js`, `kawasan_osm.js` | Dibuat oleh kelompok di dalam kode proyek. |
+| Data OpenStreetMap | `src/data/osm_data.js`; diolah menjadi geometri lingkungan di `kawasan_osm.js` | © OpenStreetMap contributors, ODbL — https://www.openstreetmap.org/copyright |
+| three.js r160 | `vendor/three.min.js` | MIT — `vendor/LICENSE`; https://threejs.org/ |
+| GLTFLoader | `vendor/gltf_loader.js` (berasal dari three.js) | MIT — lihat `vendor/LICENSE` |
+| Font DejaVu | Outline huruf papan nama di `src/data/letters.js` | Lisensi DejaVu — `vendor/DejaVu-LICENSE.txt`; https://dejavu-fonts.github.io/ |
+| Lambang ITS | `aset/Lambang_ITS.png` dan data `src/data/lambang.js` | Website resmi ITS, https://www.its.ac.id/. Milik Institut Teknologi Sepuluh Nopember, dipakai untuk keperluan tugas kuliah. |
+| Foto referensi / lapangan (Google Street View) | Acuan bentuk dan penempatan objek | |
+
+## Penggunaan Alat Bantu AI
+
+Selama pengembangan, kelompok memakai asisten AI (Claude) sebagai alat bantu penulisan dan penyempurnaan kode, termasuk pembangunan lingkungan dari data OSM, penempatan model, kontrol kamera, dan perapian struktur proyek. Arah desain, pemilihan referensi, pengujian visual terhadap foto lapangan, dan keputusan akhir ditentukan anggota kelompok.
 
 ## Kontribusi Anggota
 
-| Nama | NRP | Tugas | Berkas / fitur yang dikerjakan |
-|---|---|---|---|
-| Arya Rangga Putra Pratama | 5025241072 | _(isi)_ | _(isi)_ |
-| Hisyam Syafa Raditya | 5025241130 | _(isi)_ | _(isi)_ |
-| Muhammad Hilman Azhar | 5025241264 | _(isi)_ | _(isi)_ |
-| A. Wildan Kevin Assyauqi | 5025241265 | _(isi)_ | _(isi)_ |
+Setiap anggota memegang modul intinya sendiri, dan kontribusi dibagi rata: 25% per anggota.
+
+| Nama | NRP | Kontribusi | Fokus | Berkas / fitur yang dikerjakan |
+|---|---|---|---|---|
+| Arya Rangga Putra Pratama | 5025241072 | 25% | Lingkungan kawasan | `src/dunia/kawasan_osm.js`: bangunan, jalan, kanal, jembatan, gapura, pos jaga, kendaraan bergerak, vegetasi dan penempatan model; `src/data/osm_data.js`. |
+| Muhammad Hilman Azhar | 5025241264 | 25% | Tugu, cahaya, dan shader | `src/dunia/scene.js`: tugu, papan nama, lambang, taman bundaran, cahaya siang-sore-malam (`cahayaPadaJam`); `src/dunia/suasana.js`: langit GLSL, angin, air. |
+| Hisyam Syafa Raditya | 5025241130 | 25% | Kamera, kontrol, dan antarmuka | `src/ui/kamera.js`, `src/ui/kontrol_ekstra.js` (ortografik, keyboard), `src/ui/ui_pengaturan.js`, preset dan objek penting. |
+| A. Wildan Kevin Assyauqi | 5025241265 | 25% | Tekstur, performa, dan dokumentasi | `src/data/permukaan.js` (tekstur warna + normal), `src/ui/statistik.js`, `src/ui/cahaya_ui.js`, `tools/bundle_offline.py`, pengujian, video, presentasi. |
