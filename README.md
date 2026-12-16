@@ -248,11 +248,11 @@ Selama pengembangan, kelompok memakai asisten AI (Claude) sebagai alat bantu pen
 
 ## Kontribusi Anggota
 
-Setiap anggota memegang modul intinya sendiri, dan kontribusi dibagi rata: 25% per anggota.
+Setiap anggota memegang peran dan modul intinya masing-masing sebagai berikut:
 
-| Nama | NRP | Kontribusi | Fokus | Berkas / fitur yang dikerjakan |
-|---|---|---|---|---|
-| Arya Rangga Putra Pratama | 5025241072 | 25% | Lingkungan kawasan | `src/dunia/kawasan_osm.js`: bangunan, jalan, kanal, jembatan, gapura, pos jaga, kendaraan bergerak, vegetasi dan penempatan model; `src/data/osm_data.js`. |
-| Muhammad Hilman Azhar | 5025241264 | 25% | Tugu, cahaya, dan shader | `src/dunia/scene.js`: tugu, papan nama, lambang, taman bundaran, cahaya siang-sore-malam (`cahayaPadaJam`); `src/dunia/suasana.js`: langit GLSL, angin, air. |
-| Hisyam Syafa Raditya | 5025241130 | 25% | Kamera, kontrol, dan antarmuka | `src/ui/kamera.js`, `src/ui/kontrol_ekstra.js` (ortografik, keyboard), `src/ui/ui_pengaturan.js`, preset dan objek penting. |
-| A. Wildan Kevin Assyauqi | 5025241265 | 25% | Tekstur, performa, dan dokumentasi | `src/data/permukaan.js` (tekstur warna + normal), `src/ui/statistik.js`, `src/ui/cahaya_ui.js`, `tools/bundle_offline.py`, pengujian, video, presentasi. |
+| Nama | NRP | Fokus | Peran dan modul yang dikerjakan |
+|---|---|---|---|
+| Arya Rangga Putra Pratama | 5025241072 | Aset 3D Eksternal (Blender → GLB) | Pemodelan aset 3D eksternal di Blender (gedung, kendaraan, lampu jalan, tiang utilitas, dan vegetasi) dalam format GLB (`src/data/model_data.js`) serta integrasi penempatan aset pada *scene*. |
+| Hisyam Syafa Raditya | 5025241130 | Geometri Tugu, PBR, Cahaya & Bundel | Pemodelan prosedural tiang tugu heksagonal 10 tingkat (`shaft`) dan 12 layar tembaga berlubang (`foldedScreen`) di `src/dunia/scene.js`, konfigurasi material PBR (`src/data/permukaan.js`), sistem pencahayaan 24 jam (`src/ui/cahaya_ui.js`), skrip *offline bundle* (`tools/bundle_offline.py`), serta laporan. |
+| Muhammad Hilman Azhar | 5025241264 | Papan Nama, Huruf, Lambang & Kamera | Pemodelan prosedural papan nama melengkung (`signBeam`), pilar batu, huruf timbul 3D (`src/data/letters.js`), lambang ITS (`src/data/lambang.js`), rambu bundaran, serta sistem kamera orbit, preset, POI (`src/ui/kamera.js`), dan proyeksi ortografis (`src/ui/kontrol_ekstra.js`). |
+| A. Wildan Kevin Assyauqi | 5025241265 | Lansekap, OSM, Shader & Performa | Pemodelan geometri pelataran taman konsentris, vegetasi tepi (`src/dunia/pinggiran.js`), rekonstruksi lingkungan OpenStreetMap (`src/dunia/kawasan_osm.js`), *shader* langit dan animasi angin/air (`src/dunia/suasana.js`), animasi kendaraan, serta statistik performa (`src/ui/statistik.js`). |
