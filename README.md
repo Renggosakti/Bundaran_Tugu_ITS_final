@@ -11,9 +11,9 @@ Visualisasi 3D interaktif kawasan Bundaran Tugu ITS (Gerbang Mulyosari), Surabay
 | Muhammad Hilman Azhar | 5025241264 |
 | A. Wildan Kevin Assyauqi | 5025241265 |
 
-- Video demo: _(isi tautan)_
-- Presentasi: _(isi tautan)_
-- Pembuat utama: **Arya Rangga Putra Pratama** dan **Muhammad Hilman Azhar**; dua anggota lain mengerjakan bagian pendukung (lihat [Kontribusi Anggota](#kontribusi-anggota)).
+- Video demo: 
+- Presentasi: 
+- Kontribusi: dibagi rata, masing-masing anggota 25% (lihat [Kontribusi Anggota](#kontribusi-anggota)).
 
 ## Cara Menjalankan
 
@@ -109,8 +109,8 @@ Panel dapat dilipat menjadi tombol **Pengaturan**. Di layar ≤680 px panel menj
 - **Pemetaan** (`src/dunia/scene.js`): `surface(key)` memuat dan meng-cache tekstur dengan `RepeatWrapping` serta anisotropi 8; `tile(color, type)` mempertahankan urutan RNG lama; `detailUV(g)` menghitung UV dari koordinat agar sambungan tekstur menyambung.
 - **Prosedural** (`src/dunia/suasana.js`): `roofMap` (genteng 128×128 `DataTexture`), `ripples` (normal map air 128×128 yang offset-nya dianimasikan), dan `update(dt)` untuk waktu langit/angin/air.
 - **Daun dan material khusus** (`src/dunia/kawasan_osm.js`): `leafify()` menempelkan tekstur daun kanvas ke material pohon lewat `onBeforeCompile`; tekstur fasad, jendela, lambang, dan papan nama dibuat dengan `CanvasTexture`/`DataTexture`; vertex color untuk tajuk dan semak.
-- **Sumber foto tekstur**: _(isi: nama pengambil foto, kamera, lokasi/tanggal, dan cara pengolahan menjadi peta warna + normal)_.
-- **Tekstur yang bukan dari foto kelompok**: _(isi bila ada; misalnya tekstur prosedural yang disebut di atas)_.
+- **Sumber foto tekstur**: 
+- **Tekstur yang bukan dari foto kelompok**: tekstur prosedural yang disebut di atas.
 
 ### Fitur tambahan
 
@@ -169,15 +169,17 @@ Urutan muat skrip di `index.html` sama dengan urutan tabel di bawah.
 | `src/ui/ui_pengaturan.js` | Accordion panel Pengaturan, tombol lipat, bottom sheet mobile, sinkronisasi Performa. |
 | `tools/bundle_offline.py` | Skrip build `Bundaran_ITS_offline.html`. |
 
-## Aset: Buatan Sendiri vs Berlisensi
+## Aset: 
 
-### A. Dibuat sendiri oleh kelompok (tanpa model 3D siap pakai)
+### A. 
 
 Semuanya dibangun dari kode three.js (`BufferGeometry`, `ExtrudeGeometry`, `ShapeUtils`, `InstancedMesh`, `CanvasTexture`, `onBeforeCompile`) dan tidak membutuhkan berkas model.
 
 | Aset | Berkas | Cara pembuatan |
 |---|---|---|
 | Tugu berfacet dan pelat tembaga berlubang | `src/dunia/scene.js` | Geometri prosedural: `shaft()`, `foldedScreen()`, `tracedPiercings`. |
+| Kisi-kisi wijayakusuma | `src/dunia/scene.js` | Geometri kustom dan triangulasi (`foldedScreen()`, `tracedPiercings`). |
+| Rambu bundaran | `src/dunia/scene.js` | `ShapeGeometry` (`roundaboutSign()`). |
 | Papan nama, pilar batu, huruf timbul "ITS" | `src/dunia/scene.js`, `src/data/letters.js` | Huruf diekstrusi dari kontur font DejaVu. |
 | Lambang ITS 3D | `src/dunia/scene.js`, `src/data/lambang.js` | Kontur diambil dari gambar lambang, lalu diekstrusi. |
 | Taman bundaran, paving, bedeng, semak berdaun runcing | `src/dunia/scene.js` | `gardenShoot()` dan `InstancedMesh`; tajuk pohon latar dari `crownGeo`. |
@@ -188,16 +190,16 @@ Semuanya dibangun dari kode three.js (`BufferGeometry`, `ExtrudeGeometry`, `Shap
 | Tekstur daun pohon low poly | `src/dunia/kawasan_osm.js` (`leafify`) | Tekstur kanvas triplanar lewat `onBeforeCompile`. |
 | Langit (shader), awan, matahari, angin, riak air | `src/dunia/suasana.js` | GLSL kustom, `DataTexture`, PMREM. |
 | Taman tepi jalan | `src/dunia/pinggiran.js` | Bedeng, pohon, dan semak prosedural. |
-| Kendaraan bergerak (jalur, giliran, roda) | `src/dunia/kawasan_osm.js` | Logika gerak buatan sendiri; bodi memakai model berlisensi di bagian B. |
+| Kendaraan bergerak (jalur, giliran, roda) | `src/dunia/kawasan_osm.js` | Logika gerak buatan sendiri; bodi bus dan sedan memakai model berlisensi di bagian B. |
+| Model kendaraan `tank` (tank mainan seukuran bus) | `src/data/model_data.js` | Dibuat kelompok sendiri, hasil modifikasi model sedan Innerscene (CC0). |
 | Kamera orbit/ortografik, keyboard, UI, tur, label, statistik | `src/ui/*.js` | Kode buatan sendiri. |
 
-### A2. Aset 3D yang awalnya berlisensi, kini dibuat sendiri (prosedural)
-
-Model berikut sebelumnya memakai GLB pihak ketiga (vinish.dev CC BY 4.0, tevy.dev CC0, "Nature Palm Kit"). Semuanya sudah **digantikan** model buatan kelompok yang dibangun dengan kode three.js, sehingga berkas GLB-nya dihapus dari proyek.
+### A2. Aset 3D 
+Model berikut dibangun three.js, kemudian untuk costumisasi lanjut dilakukan di blender.
 
 | Kunci | Aset | Berkas | Cara pembuatan |
 |---|---|---|---|
-| `sains` | **Gedung FKK** (Fakultas Kedokteran & Kesehatan), menggantikan "Science Building" | `src/dunia/gedung_fkk.js` | Dua sayap putih + kaca gelap bermodul (tekstur kanvas), kolom batu lantai dasar, lantai atas mundur, ujung kaca, blok tengah menonjol (bingkai putih, kolom kaca biru, louver kayu, lambang & papan nama), kanopi kaca + tiga pintu, plaza paving. Jendela menyala saat malam (emissive map). |
+| `sains` | **Gedung FKK** (Fakultas Kedokteran & Kesehatan), | `src/dunia/gedung_fkk.js` | Dua sayap putih + kaca gelap bermodul (tekstur kanvas), kolom batu lantai dasar, lantai atas mundur, ujung kaca, blok tengah menonjol (bingkai putih, kolom kaca biru, louver kayu, lambang & papan nama), kanopi kaca + tiga pintu, plaza paving. Jendela menyala saat malam (emissive map). |
 | `lampu` | Lampu jalan lengan ganda | `src/dunia/aset_prosedural.js` | Silinder meruncing + lengan melengkung (`tube`) + armatur; kaca LED emissive. |
 | `tiang` | Tiang listrik beton | `aset_prosedural.js` | Silinder bercincin, palang ganda, isolator, trafo, kabel. |
 | `oak`, `maple`, `smaple` | Pohon oak, maple musim gugur, sugar maple | `aset_prosedural.js` | Batang & cabang `tube`, tajuk dari ratusan kartu daun bertekstur (alphaTest), warna per ketinggian. |
@@ -207,20 +209,7 @@ Model berikut sebelumnya memakai GLB pihak ketiga (vinish.dev CC BY 4.0, tevy.de
 | `pos` | Pos jaga / pos satpam lingkungan | `src/dunia/pos_jaga.js` | Bangunan 4,4 x 3,6 m: dinding plester + kaki keramik, list kuning-jingga, jendela nako berteralis, pintu kaca ganda, teras berkolom, atap limas genteng + lisplank + nok, papan nama, bangku kayu, kentongan, papan jadwal ronda, tiang bendera, tong sampah. |
 | `hyd`, `fbush` | Hydrangea, semak berbunga | `aset_prosedural.js` | Kartu daun + bola bunga / cakram bunga acak. |
 
-GLB siap impor ke Blender (skala meter asli, titik asal di tanah):  —  (semua aset berjajar di atas tanah sederhana) dan satu GLB per aset. GLB siap impor ke Blender (skala meter asli, titik asal di tanah): `blender/glb/` — `aset_semua.glb` (semua aset berjajar di atas tanah sederhana) dan satu GLB per aset. File Blender: `blender/aset_prosedural.blend` (14 Collection sekaligus) dan `blender/per_aset/*.blend` (satu file per aset: palem, pohon, semak, lampu, tiang, gedung FKK). Kode three.js tetap menjadi sumber yang dijalankan program; `.blend` adalah hasil konversinya. Dibuat dengan `tools/export_glb.js` (export GLB lewat browser), `tools/mkblend.py` (`bpy`), lalu `tools/pisah_blend.py` untuk memecah per aset.
-
-### Cara membuat model Gedung FKK (`src/dunia/gedung_fkk.js`)
-
-1. **Ukur dari referensi.** Gedung 5 lantai: lantai dasar 4,2 m, tiga lantai atas 3,6 m, pita atas mundur 3,2 m. Lebar 56 m, dalam 11 m; blok tengah lebar 18 m, menonjol 3 m, lebih tinggi 2,4 m. Letak dan arah diambil dari tapak "Fakultas Kedokteran" di data OSM.
-2. **Massa dasar.** Kotak putih untuk dua sayap dan blok tengah; kotak kaca gelap untuk dua ujung.
-3. **Fasad bermodul.** Satu modul 7 m x 3,6 m digambar di kanvas (dinding putih, tiga jendela kaca gelap, sirip putih, railing balkon) lalu diulang (`RepeatWrapping`) sepanjang sayap. Modul kedua berisi pola jendela menyala dipakai sebagai `emissiveMap`, aktif saat mode Malam.
-4. **Lantai dasar.** Kaca gelap bergaris + kolom batu abu-abu bertekstur; slab lantai dua menjorok.
-5. **Atap.** Pita atas gelap mundur, slab atap datar dan parapet putih.
-6. **Blok tengah.** Bingkai putih, dua kolom kaca biru sempit, bidang louver kayu (tekstur garis vertikal cokelat), lambang bulat putih ITS, papan nama biru "FAKULTAS KEDOKTERAN & KESEHATAN" (tekstur teks).
-7. **Pintu masuk.** Kanopi kaca transparan dengan batang penyangga, tiga pintu kaca, tangga rendah, plaza paving.
-8. **Pemasangan.** `kawasan_osm.js` memakai builder ini di titik kampus pada sisi jalan ke ITS (`whole('sains', ..., {native:true})`).
-
-Catatan: ini pendekatan dari gambar referensi, bukan gambar teknik; detail kecil (jumlah jendela, lambang) hanya mendekati aslinya.
+GLB siap impor ke Blender (skala meter asli, titik asal di tanah): `blender/glb/` — `aset_semua.glb` (semua aset berjajar di atas tanah sederhana) dan satu GLB per aset. File Blender: `blender/aset_prosedural.blend` (14 Collection sekaligus) dan `blender/per_aset/*.blend` (satu file per aset: palem, pohon, semak, lampu, tiang, gedung FKK). Kode three.js tetap menjadi sumber yang dijalankan program; `.blend` adalah hasil konversinya. Dibuat dengan `tools/export_glb.js` (export GLB lewat browser), `tools/mkblend.py` (`bpy`), lalu `tools/pisah_blend.py` untuk memecah per aset.
 
 ### B. Model 3D berlisensi (pihak ketiga) yang masih dipakai
 
@@ -237,23 +226,23 @@ Salinan berkas ada di `aset/model_berlisensi/`. Berkas itu telah dikompres dan d
 | Aset / pustaka | Keterangan | Lisensi / sumber |
 |---|---|---|
 | Data OpenStreetMap | `src/data/osm_data.js`; diolah menjadi geometri lingkungan di `kawasan_osm.js` | © OpenStreetMap contributors, ODbL — https://www.openstreetmap.org/copyright |
-| three.js r160 | `vendor/three.min.js` | MIT — `vendor/LICENSE` |
+| three.js r160 | `vendor/three.min.js` | MIT — `vendor/LICENSE`; https://threejs.org/ |
 | GLTFLoader | `vendor/gltf_loader.js` (berasal dari three.js) | MIT — lihat `vendor/LICENSE` |
-| Font DejaVu | Outline huruf papan nama di `src/data/letters.js` | Lisensi DejaVu — `vendor/DejaVu-LICENSE.txt` |
-| Lambang ITS | `aset/Lambang_ITS.png` dan data `src/data/lambang.js` | Milik Institut Teknologi Sepuluh Nopember, dipakai untuk keperluan tugas kuliah. |
-| Foto referensi / lapangan (Google Street View) | Acuan bentuk dan penempatan objek | _(isi: tangkapan layar yang dipakai, tanggal pengambilan)_ |
+| Font DejaVu | Outline huruf papan nama di `src/data/letters.js` | Lisensi DejaVu — `vendor/DejaVu-LICENSE.txt`; https://dejavu-fonts.github.io/ |
+| Lambang ITS | `aset/Lambang_ITS.png` dan data `src/data/lambang.js` | Website resmi ITS, https://www.its.ac.id/. Milik Institut Teknologi Sepuluh Nopember, dipakai untuk keperluan tugas kuliah. |
+| Foto referensi / lapangan (Google Street View) | Acuan bentuk dan penempatan objek | |
 
 ## Penggunaan Alat Bantu AI
 
-Selama pengembangan, kelompok memakai asisten AI (Claude) sebagai alat bantu penulisan dan penyempurnaan kode, termasuk pembangunan lingkungan dari data OSM, penempatan model, kontrol kamera, dan perapian struktur proyek. Arah desain, pemilihan referensi, pengujian visual terhadap foto lapangan, dan keputusan akhir ditentukan anggota kelompok. _(Sesuaikan kalimat ini dengan proses yang sebenarnya.)_
+Selama pengembangan, kelompok memakai asisten AI (Claude) sebagai alat bantu penulisan dan penyempurnaan kode, termasuk pembangunan lingkungan dari data OSM, penempatan model, kontrol kamera, dan perapian struktur proyek. Arah desain, pemilihan referensi, pengujian visual terhadap foto lapangan, dan keputusan akhir ditentukan anggota kelompok.
 
 ## Kontribusi Anggota
 
-Pembagian di bawah ini dibuat merata; dua pembuat utama memegang inti modul 3D, dua anggota lain memegang modul pendukung. _(Sesuaikan dengan pembagian kerja yang sebenarnya sebelum dikumpulkan.)_
+Setiap anggota memegang peran dan modul intinya masing-masing sebagai berikut:
 
-| Nama | NRP | Peran | Berkas / fitur yang dikerjakan |
+| Nama | NRP | Fokus | Peran dan modul yang dikerjakan |
 |---|---|---|---|
-| Arya Rangga Putra Pratama | 5025241072 | **Pembuat utama** — lingkungan kawasan | `src/dunia/kawasan_osm.js`: bangunan, jalan, kanal, jembatan, gapura, pos jaga, kendaraan bergerak, vegetasi dan penempatan model; `src/data/osm_data.js`. |
-| Muhammad Hilman Azhar | 5025241264 | **Pembuat utama** — tugu, cahaya, dan shader | `src/dunia/scene.js`: tugu, papan nama, lambang, taman bundaran, cahaya siang-sore-malam (`cahayaPadaJam`); `src/dunia/suasana.js`: langit GLSL, angin, air. |
-| Hisyam Syafa Raditya | 5025241130 | Kamera, kontrol, dan antarmuka | `src/ui/kamera.js`, `src/ui/kontrol_ekstra.js` (ortografik, keyboard), `src/ui/ui_pengaturan.js`, preset dan objek penting. |
-| A. Wildan Kevin Assyauqi | 5025241265 | Tekstur, performa, dan dokumentasi | `src/data/permukaan.js` (tekstur warna + normal), `src/ui/statistik.js`, `src/ui/cahaya_ui.js`, `tools/bundle_offline.py`, pengujian, video, presentasi. |
+| Arya Rangga Putra Pratama | 5025241072 | Aset 3D Eksternal (Blender → GLB) | Pemodelan aset 3D eksternal di Blender (gedung, kendaraan, lampu jalan, tiang utilitas, dan vegetasi) dalam format GLB (`src/data/model_data.js`) serta integrasi penempatan aset pada scene. |
+| Hisyam Syafa Raditya | 5025241130 | Geometri Tugu, PBR, Cahaya & Bundel | Pemodelan prosedural tiang tugu heksagonal 10 tingkat (`shaft`) dan 12 layar tembaga berlubang (`foldedScreen`) di `src/dunia/scene.js`, konfigurasi material PBR (`src/data/permukaan.js`), sistem pencahayaan 24 jam (`src/ui/cahaya_ui.js`), skrip offline bundle (`tools/bundle_offline.py`), serta laporan. |
+| Muhammad Hilman Azhar | 5025241264 | Papan Nama, Huruf, Lambang & Kamera | Pemodelan prosedural papan nama melengkung (`signBeam`), pilar batu, huruf timbul 3D (`src/data/letters.js`), lambang ITS (`src/data/lambang.js`), rambu bundaran, serta sistem kamera orbit, preset, POI (`src/ui/kamera.js`), dan proyeksi ortografis (`src/ui/kontrol_ekstra.js`). |
+| A. Wildan Kevin Assyauqi | 5025241265 | Lansekap, OSM, Shader & Performa | Pemodelan geometri pelataran taman konsentris, vegetasi tepi (`src/dunia/pinggiran.js`), rekonstruksi lingkungan OpenStreetMap (`src/dunia/kawasan_osm.js`), shader langit dan animasi angin/air (`src/dunia/suasana.js`), animasi kendaraan, serta statistik performa (`src/ui/statistik.js`). |
